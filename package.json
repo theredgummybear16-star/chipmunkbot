@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "@mozilla/readability": "^0.4.1",
+    "@skeldjs/client": "^2.15.17",
+    "@tonejs/midi": "^2.0.27",
+    "colorsys": "^1.0.22",
+    "fluent-ffmpeg": "^2.1.2",
+    "kahoot.js-api": "^2.4.0",
+    "minecraft-protocol": "^1.26.5",
+    "moment": "^2.29.1",
+    "prismarine-nbt": "^2.2.0",
+    "rfb2": "^0.2.2",
+    "standard": "^16.0.4",
+    "urban-dictionary": "git+https://code.chipmunk.land/ChipmunkMC/urban-dictionary.git"
+  }
+}
