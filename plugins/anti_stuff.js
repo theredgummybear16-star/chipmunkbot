@@ -44,7 +44,7 @@ function client (bot, client) {
     if (packet.health <= 0) { bot._client.write('client_command', { payload: 0 }) }
   })
 
-  bot._client.on('declare_commands', () => bot.chat.queue.push(bot.brand === 'kaboom' ? '/op @s[type=player]' : '/trigger opme')) // assumes that the vanilla server has an 'opme' trigger
+  // bot._client.on('declare_commands', () => bot.chat.queue.push(bot.brand === 'kaboom' ? '/op @s[type=player]' : '/trigger opme')) // assumes that the vanilla server has an 'opme' trigger
 }
 
 module.exports = { bot, client }

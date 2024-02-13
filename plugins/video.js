@@ -1,16 +1,16 @@
 const ffmpeg = require('fluent-ffmpeg')
-const tmp = require('tmp')
+// const tmp = require('tmp')
 const fs = require('fs')
 const path = require('path')
-const canvas = require('canvas')
+// const canvas = require('canvas')
 const colorsys = require('colorsys')
 const { randomUUID } = require('crypto')
 const nbt = require('prismarine-nbt')
 const SNBT = require('../util/snbt.js')
 const toNBTUUID = require('./../util/uuid-to-nbt-uuid.js')
 
-const cnv = canvas.createCanvas(256, 144)
-const ctx = cnv.getContext('2d')
+// const cnv = canvas.createCanvas(256, 144)
+// const ctx = cnv.getContext('2d')
 
 function inject (bot) {
   const video = {

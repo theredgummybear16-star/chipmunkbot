@@ -50,9 +50,7 @@ const ansimap = {
  * @param {string} json_string - A text component string, such as the chat packet's 'message' property.
  * @returns {object} Parsed message in { raw, clean, ansi } form.
  */
-function parseText (jsonString) {
-  const json = JSON.parse(jsonString)
-
+function parseText (json) {
   let raw = parseJson(json, { color: 'reset' })
   if (raw.startsWith('§r')) {
     raw = raw.substring(2)
@@ -92,6 +90,8 @@ function parseJson (json, parent) {
   if (json.obfuscated) raw += '§k'
   if (json.text) {
     raw += json.text
+  } else if (json['']) {
+    raw += json['']
   }
   if (json.translate) { // I checked with the native minecraft code. This is how Minecraft does the matching and group indexing. -hhhzzzsss
     if (language[json.translate]) {

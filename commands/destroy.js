@@ -1,10 +1,10 @@
 const name = 'destroy'
 const description = 'destroy'
-const usage = '{prefix}destroy'
+const usages = ['destroy']
 const aliases = ['destroy']
 const enabled = true
 
-const permLevel = 1
+const permLevel = 0
 
 function execute (bot, cmd, entity, args, handler) {
   let i = 0
@@ -14,4 +14,4 @@ function execute (bot, cmd, entity, args, handler) {
   }, 1)
 }
 
-module.exports = { name, description, usage, aliases, enabled, execute, permLevel }
+module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

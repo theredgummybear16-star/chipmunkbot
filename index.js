@@ -12,31 +12,30 @@ const fs = require('fs')
 const path = require('path')
 const moment = require('moment')
 
-let filepath = path.join('logs', moment().format('YYYY-MM-DD') + '.log')
+const logDir = 'logs'
+if (!fs.existsSync(logDir)) fs.mkdirSync(logDir)
+
+let filepath = path.join(logDir, moment().format('YYYY-MM-DD'))
 if (fs.existsSync(filepath)) {
-  const suspath = filepath + '-'
+  const pathWithSeparator = filepath + '-'
   let i = 0
   while (fs.existsSync(filepath)) {
-    filepath = suspath + (i++)
+    filepath = pathWithSeparator + (i++)
   }
 }
+filepath += '.log'
 fs.writeFileSync(filepath, '')
 
 const servers = [
-  'kaboom.pw:25565:kaboom',
-  's.veast.network:25565:kaboom',
-  'play.cyclenet.eu:25560:kaboom',
-  // 'legunepw.apexmc.co:25565:kaboom',
-  'ssandcat.aternos.me:25565:vanilla'
-  // 'kittyandhawk.ddns.net:25565:vanilla'
+  'chipmunk.land:25565:kaboom'
 ]
 
 const bots = createBots(servers, {
-  username: ' ',
+  username: 'MusicBot',
   prefix: "'",
   colors: { primary: 'green', secondary: 'dark_green', error: 'red' },
-  version: '1.17.1',
-  randomizeUsername: true,
+  version: '1.20.4',
+  randomizeUsername: false,
   autoReconnect: true
   // 'online-mode': { enabled: false, username: 'removed lol', password: null }
 })

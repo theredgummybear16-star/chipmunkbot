@@ -14,15 +14,15 @@ const permLevel = 0
 const fs = require('fs')
 const path = require('path')
 const https = require('https')
-const tmp = require('tmp')
 
 function execute (bot, cmd, player, args, handler) {
   const subCmd = args.shift()
 
-  let filepath, tmpobj, file, files, primary, msg, split
+  let filepath, file, files, primary, msg, split
   switch (subCmd) {
     case 'play':
       filepath = args.join(' ').replace(/\xa7.?/g, '')
+      /*
       if (/https?:\/\//.test(filepath)) {
         https.get(filepath, (res) => {
           // Open file in local filesystem
@@ -42,6 +42,7 @@ function execute (bot, cmd, player, args, handler) {
         // });
         return
       }
+      */
       filepath = path.join('music', filepath)
       // if (!filepath.endsWith('.mid')) { filepath += '.mid' }
 
