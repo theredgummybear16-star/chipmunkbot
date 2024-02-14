@@ -11,6 +11,7 @@
     "prismarine-nbt": "^2.2.0",
     "rfb2": "^0.2.2",
     "standard": "^16.0.4",
-    "urban-dictionary": "git+https://code.chipmunk.land/ChipmunkMC/urban-dictionary.git"
+    "urban-dictionary": "git+https://code.chipmunk.land/ChipmunkMC/urban-dictionary.git",
+    "brigadier-commands": "git+https://code.chipmunk.land/ChipmunkMC/node-brigadier-commands.git"
   }
 }

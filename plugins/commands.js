@@ -1,10 +1,13 @@
 const fs = require('fs')
 const path = require('path')
 const util = require('util')
+const { CommandDispatcher, builder: { LiteralArgumentBuilder: { literal }, RequiredArgumentBuilder: { argument } }, arguments: { StringArgumentType: { greedyString } }, exceptions: { CommandSyntaxException } } = require('brigadier-commands')
+const CommandSource = require('../util/command_source')
+const TextMessage = require('../util/text_message')
 
 function inject (bot) {
   bot.commands = {
-    commands: {},
+    dispatcher: new CommandDispatcher(),
     add,
     execute,
     info,
@@ -14,56 +17,108 @@ function inject (bot) {
   }
 
   bot.on('message', (player, message) => {
-    if (!message.startsWith(bot.prefix)) { return }
+    if (!message.startsWith(bot.prefix)) return
 
-    const args = message.slice(bot.prefix.length).split(' ')
-    const command = args.shift().toLowerCase()
-
-    if (!isCommand(command)) { return bot.core.run(`/tellraw @a ${JSON.stringify({ text: `Unknown command: ${bot.prefix}${command}`, color: bot.colors.error })}`) }
-
-    bot.commands.execute(bot, command, player, args)
+    const sendFeedback = message => bot.core.run('minecraft:tellraw @a ' + JSON.stringify(message))
+    bot.commands.execute(message.substring(bot.prefix.length), new CommandSource({ bot, sendFeedback }))
   })
 
   function add (command) {
-    if (!isValid(command)) throw new Error('Invalid command', 'invalid_command')
-    command.aliases.forEach(alias => (bot.commands.commands[alias.toLowerCase()] = command))
+    if (command.register) {
+      command.register(bot.commands.dispatcher)
+      return
+    }
+
+    if (isValid(command)) {
+      bot.console.warn(`Command '${command.aliases[0]}' is using the legacy command system!`)
+
+      const _execute = args => command.execute(bot, command.aliases[0], {}, args)
+
+      const node = bot.commands.dispatcher.register(
+        literal(command.aliases[0])
+          .executes(context => { _execute([]); return 0 })
+          .then(
+            argument('args', greedyString())
+              .executes(context => { _execute(context.getArgument('args').split(' ')); return 0 })
+          )
+      )
+      for (let i = 1; i < command.aliases.length; i++) {
+        bot.commands.dispatcher.register(
+          literal(command.aliases[i])
+          .executes(context => { _execute([]); return 0 })
+          .redirect(node)
+        )
+      }
+
+      // add metadata for help command
+      node.description = command.description
+      node.permissionLevel = command.permLevel
+
+      return
+    }
+
+    throw new Error('Invalid command', 'invalid_command')
   }
+
   function loadFromDir (dirpath) {
     fs.readdirSync(dirpath).forEach(filename => {
       const filepath = path.resolve(dirpath, filename)
       if (!filepath.endsWith('js') || !fs.statSync(filepath).isFile()) return
       try {
         bot.commands.add(require(filepath))
-      } catch (err) {
-        bot.console.error('Error loading command ' + filepath + ': ' + util.inspect(err))
+      } catch (error) {
+        bot.console.error('Error loading command ' + filepath + ': ' + util.inspect(error))
       }
     })
   }
+
   function info (command) {
     const info = bot.commands.commands[command] ?? command
     if (isValid(info)) { return info }
   }
-  function isCommand (command) { return bot.commands.info(command) != null }
-  async function execute (bot, command, player, args, ...custom) {
-    const info = bot.commands.info(command)
-    if (info == null) {
-      bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ text: 'Unknown command: ' + bot.prefix + command, color: bot.colors.error }))
-      return
-    }
-    if (!info.enabled) {
-      bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ text: bot.prefix + command + 'is disabled', color: bot.colors.error }))
-      return
-    }
-    if (info.permLevel > 0) {
-      bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ text: 'Trusted commands are currently disabled', color: bot.colors.error }))
-      return
-    }
+
+  function isCommand (command) { return true }
+
+  function execute (command, source) {
     try {
-      return await info.execute(bot, command, player, args, ...custom)
-    } catch (err) {
-      bot.console.error('Error executing command ' + command + ': ' + util.inspect(err))
-      bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ text: err.message, color: bot.colors.error }))
+      bot.commands.dispatcher.execute(command, source)
+    } catch (error) {
+      if (error instanceof CommandSyntaxException) {
+        const text = (error._message instanceof TextMessage) ? error._message.text : error._message.getString()
+        source.sendError(text)
+        const context = getContext(error)
+        if (context) source.sendError(context)
+
+        return
+      }
+
+      source.sendError({ translate: 'command.failed', hoverEvent: { action: 'show_text', contents: error.stack } })
     }
+  }
+
+  function getContext (error) {
+    const _cursor = error.cursor
+    const input = error.input
+
+    if (input == null || _cursor < 0) {
+      return null
+    }
+
+    const text = [{ text: '', color: 'gray', clickEvent: { action: 'suggest_command', value: bot.prefix + input } }]
+
+    const cursor = Math.min(input.length, _cursor)
+
+    if (cursor > CommandSyntaxException.CONTEXT_AMOUNT) {
+      text.push('...')
+    }
+
+    text.push(
+      input.substring(Math.max(0, cursor - CommandSyntaxException.CONTEXT_AMOUNT), cursor),
+      { text: input.substring(cursor), color: 'red', underline: true },
+      { translate: 'command.context.here', color: 'red', italic: true }
+    )
+
+    return text
   }
 }
 

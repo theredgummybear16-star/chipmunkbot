@@ -1,4 +1,4 @@
-const { language } = require('minecraft-data')('1.17.1')
+const { language } = require('minecraft-data')('1.20.4')
 
 const colormap = {
   black: '§0',
@@ -69,6 +69,10 @@ function parseText (json) {
 function parseJson (json, parent) {
   if (typeof json === 'string') {
     json = { text: json }
+  } else if (Array.isArray(json)) {
+    const root = json.shift()
+    root.extra = json
+    json = root
   }
 
   json.color ??= parent.color
@@ -94,24 +98,24 @@ function parseJson (json, parent) {
     raw += json['']
   }
   if (json.translate) { // I checked with the native minecraft code. This is how Minecraft does the matching and group indexing. -hhhzzzsss
-    if (language[json.translate]) {
-      const _with = json.with ?? []
-      let i = 0
-      raw += language[json.translate].replace(/%(?:(\\d+)\\$)?(s|%)/g, (g0, g1) => {
-        if (g0 === '%%') {
-          return '%'
+    let format = language[json.translate]
+    if (typeof format !== 'string') format = json.fallback
+    if (typeof format !== 'string') format = json.translate
+
+    const _with = json.with ?? []
+    let i = 0
+    raw += format.replace(/%(?:(\\d+)\\$)?(s|%)/g, (g0, g1) => {
+      if (g0 === '%%') {
+        return '%'
+      } else {
+        const idx = g1 ? parseInt(g1) : i++
+        if (_with[idx]) {
+          return parseJson(_with[idx], json)
         } else {
-          const idx = g1 ? parseInt(g1) : i++
-          if (_with[idx]) {
-            return parseJson(_with[idx], json)
-          } else {
-            return ''
-          }
+          return ''
         }
-      })
-    } else {
-      raw += json.translate
-    }
+      }
+    })
   }
   if (json.extra) {
     json.extra.forEach((extra) => {

@@ -27,15 +27,16 @@ filepath += '.log'
 fs.writeFileSync(filepath, '')
 
 const servers = [
+  'play.kaboom.pw:25565:kaboom',
   'chipmunk.land:25565:kaboom'
 ]
 
 const bots = createBots(servers, {
-  username: 'MusicBot',
+  username: ' ',
   prefix: "'",
   colors: { primary: 'green', secondary: 'dark_green', error: 'red' },
   version: '1.20.4',
-  randomizeUsername: false,
+  randomizeUsername: true,
   autoReconnect: true
   // 'online-mode': { enabled: false, username: 'removed lol', password: null }
 })

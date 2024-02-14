@@ -1,6 +1,8 @@
 const fs = require('fs')
 const util = require('util')
 const moment = require('moment')
+const CommandSource = require('../util/command_source')
+const parseText = require('../util/text_parser')
 const ansimap = {
   0: '\x1b[0m\x1b[30m',
   1: '\x1b[0m\x1b[34m',
@@ -72,23 +74,17 @@ function inject (bot) {
     function handleLine (line) {
       if (bot.host !== bot.console.host && bot.console.host !== 'all') return
       if (line.startsWith('.')) {
-        const args = line.slice(1).trim().split(' ')
-        const command = args.shift()
-
-        if (!bot.commands.isCommand(command)) {
-          bot.console.error('Unknown command: ' + command)
-          return
-        }
-        const info = bot.commands.info(command)
-        try {
-          info.execute(bot, command, bot.player, args)
-        } catch (err) {
-          bot.console.error(`Error executing ${command} in console: ${util.inspect(err)}`)
-        }
+        const source = new CommandSource({ bot, sendFeedback })
+        bot.commands.execute(line.substring(1), source)
       } else {
         bot.fancyMsg('test', '_ChipMC_', line)
         rl?.prompt(true)
       }
+    }
+
+    function sendFeedback (message) {console.log(message)
+      const { raw } = parseText(message);console.log(raw)
+      bot.console.log(raw)
     }
   }
 }
