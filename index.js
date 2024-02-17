@@ -1,12 +1,12 @@
 const readline = require('readline')
-const { createBots } = require('./bot.js')
+const createBot = require('./bot.js')
 const fs = require('fs')
 const path = require('path')
 const moment = require('moment')
 const json5 = require('json5')
 
 if (!fs.existsSync('config.json5')) {
-  fs.copyFileSync(path.join(__dirname, 'default.json5'), 'config.json')
+  fs.copyFileSync(path.join(__dirname, 'default.json5'), 'config.json5')
   console.info('No config file was found, so a default one was created.')
 }
 const config = json5.parse(fs.readFileSync('config.json5', 'utf-8'))
@@ -14,7 +14,7 @@ const config = json5.parse(fs.readFileSync('config.json5', 'utf-8'))
 const logdir = 'logs'
 if (!fs.existsSync(logdir)) fs.mkdirSync(logdir)
 
-let logfile = path.join(logDir, moment().format('YYYY-MM-DD'))
+let logfile = path.join(logdir, moment().format('YYYY-MM-DD'))
 if (fs.existsSync(logfile)) {
   const pathWithSeparator = logfile + '-'
   let i = 0
@@ -22,7 +22,7 @@ if (fs.existsSync(logfile)) {
     logfile = pathWithSeparator + (i++)
   }
 }
-filepath += '.log'
+logfile += '.log'
 fs.writeFileSync(logfile, '')
 
 const rl = readline.createInterface({
@@ -31,18 +31,12 @@ const rl = readline.createInterface({
   prefix: '> '
 })
 
-const bots = createBots(servers, {
-  username: ' ',
-  prefix: "'",
-  colors: { primary: 'green', secondary: 'dark_green', error: 'red' },
-  version: '1.20.4',
-  randomizeUsername: true,
-  autoReconnect: true
-  // 'online-mode': { enabled: false, username: 'removed lol', password: null }
-})
+for (const options of config.bots) {
+  const bot = createBot(options)
 
-bots.forEach((bot) => {
-  bot.console.filepath = filepath
+  bot.on('error', console.error)
+
+  bot.console.filepath = logfile
   bot.console.setRl(rl)
   bot.commands.loadFromDir('commands')
-})
+}

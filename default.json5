@@ -1,0 +1,16 @@
+{
+  bots: [
+    {
+      host: 'localhost',
+      port: 25565,
+      brand: 'kaboom', // TODO: Rename this
+
+      username: ' ',
+      prefix: "'",
+      colors: { primary: 'green', secondary: 'dark_green', error: 'red' },
+      version: '1.20.4',
+      randomizeUsername: true,
+      autoReconnect: true
+    }
+  ]
+}

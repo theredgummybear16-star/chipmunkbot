@@ -22,7 +22,7 @@ function inject (bot) {
     function sendFeedback (message) {
       bot.core.run('minecraft:tellraw @a ' + JSON.stringify(message))
     }
-    bot.commands.execute(message.substring(bot.prefix.length), new CommandSource({ bot, sendFeedback }))
+    bot.commands.execute(message.substring(bot.prefix.length), new CommandSource({ bot, player, sendFeedback }))
   })
 
   function add (command) {
@@ -34,9 +34,10 @@ function inject (bot) {
     if (isValid(command)) {
       bot.console.warn(`Command '${command.aliases[0]}' is using the legacy command system!`)
 
-      const _execute = args => {
+      const _execute = (c, args) => {
         try {
-          command.execute(bot, command.aliases[0], {}, args)
+          const player = c.source.player
+          command.execute(bot, command.aliases[0], { UUID: player?.uuid, name: player?.username }, args)
         } catch (error) {
           bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ text: error.toString(), color: 'red' }))
         }
@@ -44,10 +45,10 @@ function inject (bot) {
 
       const node = bot.commands.dispatcher.register(
         literal(command.aliases[0])
-          .executes(context => { _execute([]); return 0 })
+          .executes(c => { _execute(c, []); return 0 })
           .then(
             argument('args', greedyString())
-              .executes(context => { _execute(context.getArgument('args').split(' ')); return 0 })
+              .executes(c => { _execute(c, c.getArgument('args').split(' ')); return 0 })
           )
       )
       for (let i = 1; i < command.aliases.length; i++) {

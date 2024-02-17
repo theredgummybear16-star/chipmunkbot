@@ -13,7 +13,7 @@ try {
 
 // save it every 5 minutes
 setInterval(() => {
-  fs.writeFileSync(filepath, JSON.stringify(mail, null, 2))
+  fs.writeFileSync(filepath, JSON.stringify(mail))
 }, 5 * 6000)
 
 // make the bot uuid ban blacklisted players

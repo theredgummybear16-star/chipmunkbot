@@ -18,7 +18,7 @@ function execute (bot, cmd, player, args, handler) {
     case 'send':
       u = args.shift()
       message = args.join(' ')
-      bot.sendMail(player.name, bot.players[u].name ?? u, message)
+      bot.sendMail(player.name, u, message)
       bot.core.run(`minecraft:tellraw @a[nbt=${SNBT.stringify(nbt.comp({ UUID: toNBTUUID(player.UUID) }))}] ${JSON.stringify([
         { text: 'Sent ', color: bot.colors.primary },
         { text: message, color: bot.colors.secondary },

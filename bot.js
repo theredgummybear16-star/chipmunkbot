@@ -3,22 +3,6 @@ const { EventEmitter } = require('events')
 const fs = require('fs')
 const path = require('path')
 
-function createBots (servers = ['localhost'], options = {}) {
-  const bots = []
-  servers.forEach((server) => {
-    const a = server.split(':')
-    options.host = a[0]
-    options.port = parseInt(a[1])
-    options.brand = a[2]
-
-    const bot = createBot({ ...options })
-    bot.getBots = () => bots
-    bot.on('error', console.error) // "fix"
-    bots.push(bot)
-  })
-  return bots
-}
-
 function createBot (options = {}) {
   // defaults
   options.username ??= 'Bot'
@@ -138,4 +122,4 @@ function createBot (options = {}) {
   return bot
 }
 
-module.exports = { createBot, createBots }
+module.exports = createBot
