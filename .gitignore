@@ -108,8 +108,10 @@ config.js
 config.json
 
 # Other
+config.json5
 logs
 music
 images
 videos
 functions
+persistent

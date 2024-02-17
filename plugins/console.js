@@ -82,8 +82,8 @@ function inject (bot) {
       }
     }
 
-    function sendFeedback (message) {console.log(message)
-      const { raw } = parseText(message);console.log(raw)
+    function sendFeedback (message) {
+      const { raw } = parseText(message)
       bot.console.log(raw)
     }
   }

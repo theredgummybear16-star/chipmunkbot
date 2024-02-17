@@ -19,7 +19,9 @@ function inject (bot) {
   bot.on('message', (player, message) => {
     if (!message.startsWith(bot.prefix)) return
 
-    const sendFeedback = message => bot.core.run('minecraft:tellraw @a ' + JSON.stringify(message))
+    function sendFeedback (message) {
+      bot.core.run('minecraft:tellraw @a ' + JSON.stringify(message))
+    }
     bot.commands.execute(message.substring(bot.prefix.length), new CommandSource({ bot, sendFeedback }))
   })
 
@@ -32,7 +34,13 @@ function inject (bot) {
     if (isValid(command)) {
       bot.console.warn(`Command '${command.aliases[0]}' is using the legacy command system!`)
 
-      const _execute = args => command.execute(bot, command.aliases[0], {}, args)
+      const _execute = args => {
+        try {
+          command.execute(bot, command.aliases[0], {}, args)
+        } catch (error) {
+          bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ text: error.toString(), color: 'red' }))
+        }
+      }
 
       const node = bot.commands.dispatcher.register(
         literal(command.aliases[0])
