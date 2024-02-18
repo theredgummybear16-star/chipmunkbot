@@ -8,7 +8,7 @@ function inject (bot) {
   // const { id } = mcData.itemsByName.cod
   bot.chatFilter = {
     enabled: false,
-    _lines: [],
+    _lines: Array(100).fill(''),
     _filter
   }
   bot.on('chat', ({ raw }) => {
@@ -40,6 +40,18 @@ function inject (bot) {
 function _filter (message) {
   let filtered = message
   filtered = filtered.replace(/geese/g, censor)
+
+  let separatorIndex = filtered.indexOf('\xa7r:\xa7r \xa7')
+  if (separatorIndex !== -1) {
+    separatorIndex += '\xa7r:\xa7r \xa7'.length + 1
+    const sender = filtered.substring(0, separatorIndex)
+    let msg = filtered.substring(separatorIndex)
+    let modified
+
+    if (msg[0] === '>') { msg = '\xa7a' + msg; modified = true }
+    if (modified) filtered = sender + msg
+  }
+
   return filtered
 }
 

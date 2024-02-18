@@ -94,7 +94,10 @@ function createBot (options = {}) {
 
     // position code
     bot.position = { x: null, y: null, z: null } // to prevent errors i guess
-    bot._client.on('position', (position) => (bot.position = position))
+    bot._client.on('position', (packet) => {
+      bot.position = packet
+      bot._client.write('teleport_confirm', { teleportId: packet.teleportId })
+    })
 
     // plugin injection
     bot.plugins.forEach((plugin) => {
