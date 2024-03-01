@@ -99,11 +99,11 @@ function createBot (options = {}) {
   bot._client = options.client ?? mc.createClient(options)
   bot.emit('set_client', bot._client)
 
-  for (const plugin of plugins) plugin(bot)
+  for (const plugin of plugins) plugin(bot, options)
 
   function loadPlugin (plugin) {
     try {
-      plugin(bot)
+      plugin(bot, options)
     } catch (e) {
       console.log(`Error loading ${plugin}:`)
       console.log(require('util').inspect(e))

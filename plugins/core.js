@@ -6,15 +6,15 @@ function inject (bot) {
   bot.on('login', () => (mcData = require('minecraft-data')(bot._client.version)))
 
   bot.core = {
-    size: { from: { x: -8, y: 0, z: -8 }, to: { x: 8, y: 0, z: 8 } },
+    size: { start: { x: 0, y: 0, z: 0 }, end: { x: 15, y: 0, z: 15 } },
 
-    from: { x: null, y: null, z: null },
-    to: { x: null, y: null, z: null },
+    start: { x: null, y: null, z: null },
+    end: { x: null, y: null, z: null },
 
     block: { x: null, y: null, z: null },
 
     refill () {
-      const refillCommand = `/fill ${this.from.x} ${this.from.y} ${this.from.z} ${this.to.x} ${this.to.y} ${this.to.z} repeating_command_block{CustomName:'""'}`
+      const refillCommand = `/fill ${this.start.x} ${this.start.y} ${this.start.z} ${this.end.x} ${this.end.y} ${this.end.z} repeating_command_block{CustomName:'""'}`
       const location = { x: Math.floor(bot.position.x), y: Math.floor(bot.position.y) - 1, z: Math.floor(bot.position.z) }
       const commandBlockId = mcData?.itemsByName.command_block.id
 
@@ -49,32 +49,40 @@ function inject (bot) {
          insideBlock: false
       })
     },
+
     run (command) {
       if (!bot.loggedIn) return
-      // if (!bot.server.isBukkit && command.startsWith(mcNamespace)) command = command.substring(mcNamespace.length)
-      const isKaboom = bot.brand === 'kaboom'
-      if (isKaboom) bot._client.write('update_command_block', { location: this.block, command: '', mode: 0, flags: 0b000 })
-      bot._client.write('update_command_block', { location: this.block, command: String(command).substring(0, 32767), mode: isKaboom ? 1 : 2, flags: 0b100 })
+      if (!bot.features.commandNamespaces && command.startsWith(mcNamespace)) command = command.substring(mcNamespace.length)
+
+      if (bot.features.amnesicCommandBlocks) bot._client.write('update_command_block', { location: this.block, command: '', mode: 0, flags: 0b000 })
+      bot._client.write('update_command_block', { location: this.block, command: String(command).substring(0, 32767), mode: bot.features.amnesicCommandBlocks ? 1 : 2, flags: 0b100 })
 
       this.block.x++
-      if (this.block.x > this.to.x) {
-        this.block.x = this.from.x
+      if (this.block.x > this.end.x) {
+        this.block.x = this.start.x
         this.block.z++
-        if (this.block.z > this.to.z) {
-          this.block.z = this.from.z
-          this.block.y++
-          if (this.block.y > this.to.y) {
-            this.block.x = this.from.x
-            this.block.y = this.from.y
-            this.block.z = this.from.z
-          }
-        }
+      }
+
+      if (this.block.z > this.end.z) {
+        this.block.z = this.start.z
+        this.block.y++
+      }
+
+      if (this.block.y > this.end.y) {
+        this.block.x = this.start.x
+        this.block.y = this.start.y
+        this.block.z = this.start.z
       }
     },
+
     reset () {
-      this.from = { x: Math.floor(this.size.from.x + bot.position.x), y: 0, z: Math.floor(this.size.from.z + bot.position.z) }
-      this.to = { x: Math.floor(this.size.to.x + bot.position.x), y: Math.floor(this.size.to.y), z: Math.floor(this.size.to.z + bot.position.z) }
-      this.block = { ...this.from }
+      const x = (bot.position.x >> 4) << 4
+      const y = 0
+      const z = (bot.position.z >> 4) << 4
+
+      this.start = { x: this.size.start.x + x, y: this.size.start.y + y, z: this.size.start.z + z }
+      this.end = { x: this.size.end.x + x, y: this.size.end.y + y, z: this.size.end.z + z }
+      this.block = { ...this.start }
       this.refill()
     }
   }
