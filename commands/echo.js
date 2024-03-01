@@ -7,7 +7,7 @@ const enabled = true
 const permLevel = 0
 
 function execute (bot, cmd, player, args, handler) {
-  bot.core.run(`essentials:sudo ${bot._client.uuid} c:${args.join(' ')}`)
+  bot.core.run(`essentials:sudo ${bot.uuid} c:${args.join(' ')}`)
 }
 
 module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

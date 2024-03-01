@@ -21,7 +21,7 @@ function inject (bot) {
   bot.seen = seen
 
   bot.on('player_added', player => {
-    if (player.uuid === bot._client.uuid) return
+    if (player.uuid === bot.uuid) return
 
     seen[player.username] ??= {}
     if (seen[player.username].first == null) {

@@ -13,24 +13,24 @@ function inject (bot) {
     switch (command) {
       case 'icu':
       case 'icontrolu:icu':
-        if (args[0] === 'control' && (bot._client.username.startsWith(args[1]) || args[1] === bot._client.uuid)) { bot.core.run(`essentials:sudo ${player.UUID} icontrolu:icu stop`) }
+        if (args[0] === 'control' && (bot.username.startsWith(args[1]) || args[1] === bot.uuid)) { bot.core.run(`essentials:sudo ${player.uuid} icontrolu:icu stop`) }
     }
   })
 
   bot.on('chat', (message) => {
     if (/\u00a76Vanish for .*\u00a76: disabled/.test(message.raw)) {
-      bot.core.run(`sudo ${bot._client.uuid} essentials:vanish enable`)
+      bot.core.run(`sudo ${bot.uuid} essentials:vanish enable`)
     } else if (/§6God mode§c disabled§6./.test(message.raw)) {
-      bot.core.run(`sudo ${bot._client.uuid} essentials:god enable`)
+      bot.core.run(`sudo ${bot.uuid} essentials:god enable`)
     } else if (/§rSuccessfully disabled CommandSpy/.test(message.raw)) {
-      bot.core.run(`sudo ${bot._client.uuid} commandspy:commandspy on`)
+      bot.core.run(`sudo ${bot.uuid} commandspy:commandspy on`)
     } else if (/§6Your nickname is now .*§6./.test(message.raw)) {
-      bot.core.run(`essentials:nick ${bot._client.uuid} off`)
+      bot.core.run(`essentials:nick ${bot.uuid} off`)
     }
   })
 
   bot.on('player_added', (player) => {
-    if (player.uuid === bot._client.uuid && player.username !== bot._client.username) bot.core.run(`essentials:sudo ${bot._client.uuid} username ${bot._client.username}`)
+    if (player.uuid === bot.uuid && player.username !== bot.username) bot.core.run(`essentials:sudo ${bot.uuid} username ${bot.username}`)
   })
 
   bot.on('packet.game_state_change', (packet) => {

@@ -31,7 +31,7 @@ function inject (bot) {
         }
       })
       setTimeout(() => {
-        bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ nbt: 'SelectedItem.tag.i', entity: bot._client.uuid }))
+        bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ nbt: 'SelectedItem.tag.i', entity: bot.uuid }))
       }, 50)
     }
   })

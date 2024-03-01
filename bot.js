@@ -42,15 +42,10 @@ function createBot (options = {}) {
   bot.plugins = plugins
   bot.loadPlugin = loadPlugin
 
-  // add fards
+  // properties
   bot.host = options.host
   bot.port = options.port
-  /* bot._client.on('set_protocol', (packet) => {
-    bot.host = packet.serverHost
-    bot.port = packet.serverPort
-  }) */
-  // bot.username = () => bot._client.username
-  // bot.uuid = () => bot._client.uuid
+
   bot.prefix = options.prefix
   bot.brand = options.brand
   bot.colors = options.colors
@@ -81,6 +76,8 @@ function createBot (options = {}) {
     bot.loggedIn = false
     bot._client.on('login', () => {
       bot.loggedIn = true
+      bot.username = bot._client.username
+      bot.uuid = bot._client.uuid
       bot.emit('login')
     })
 
