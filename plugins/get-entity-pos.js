@@ -13,4 +13,4 @@ function inject (bot) {
   }
 }
 
-module.exports.bot = inject
+module.exports = inject

@@ -29,7 +29,7 @@ function execute (bot, cmd, player, args, handler) {
         msg.push({ text: a[i] })
         if (a[i + 1] != null) {
           msg.push(
-            { text: a[i + 1], underlined: true, clickEvent: { action: 'run_command', value: `${bot.prefix}${name} ${a[i + 1]}` } }
+            { text: a[i + 1], underlined: true, clickEvent: { action: 'suggest_command', value: `${bot.prefix}${name} ${a[i + 1]}` } }
           )
         }
       }

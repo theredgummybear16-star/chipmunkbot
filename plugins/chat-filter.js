@@ -61,4 +61,4 @@ function censor (match) {
   return c
 }
 
-module.exports.bot = inject
+module.exports = inject

@@ -1,7 +1,7 @@
 const parseText = require('./../util/text_parser.js')
 const nbt = require('prismarine-nbt')
 
-function bot (bot) {
+function inject (bot) {
   bot.chat = {
     queue: [],
     patterns: [],
@@ -75,20 +75,18 @@ function bot (bot) {
       bot.emit('cspy', player, command)
     }
   })
-}
 
-function client (bot, client) {
-  client.on('profileless_chat', (packet) => {
+  bot.on('packet.profileless_chat', (packet) => {
     const message = parseText(nbt.simplify(packet.message))
     bot.emit('chat', message, packet)
   })
 
-  client.on('player_chat', (packet) => {
+  bot.on('packet.player_chat', (packet) => {
     const message = packet.unsignedChatContent ? parseText(nbt.simplify(packet.unsignedChatContent)) : packet.plainMessage
     bot.emit('chat', message, { sender: packet.senderUuid })
   })
 
-  client.on('system_chat', (packet) => {
+  bot.on('packet.system_chat', (packet) => {
     const json = nbt.simplify(packet.content)
     if (json?.translate === 'advMode.setCommand.success') return
 
@@ -97,4 +95,4 @@ function client (bot, client) {
   })
 }
 
-module.exports = { bot, client }
+module.exports = inject

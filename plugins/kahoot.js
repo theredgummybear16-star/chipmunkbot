@@ -82,4 +82,4 @@ function kahootErrMsg (message) {
   ])
 }
 
-module.exports.bot = inject
+module.exports = inject

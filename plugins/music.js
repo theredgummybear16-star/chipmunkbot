@@ -128,4 +128,4 @@ function format (ms) {
   return seconds + ':' + (minutes.length <= 1 ? '0' : '') + minutes
 }
 
-module.exports.bot = inject
+module.exports = inject

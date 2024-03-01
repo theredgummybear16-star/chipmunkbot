@@ -1,7 +1,7 @@
 const nbt = require('prismarine-nbt')
 const mcNamespace = 'minecraft:'
 
-function bot (bot) {
+function inject (bot) {
   let mcData = require('minecraft-data')('1.17.1')
   bot.on('login', () => (mcData = require('minecraft-data')(bot._client.version)))
 
@@ -85,4 +85,4 @@ function bot (bot) {
   setInterval(() => bot.core.refill(), 60 * 1000)
 }
 
-module.exports = { bot }
+module.exports = inject

@@ -4,7 +4,7 @@ const usages = ['destroy']
 const aliases = ['destroy']
 const enabled = true
 
-const permLevel = 0
+const permLevel = 1
 
 function execute (bot, cmd, entity, args, handler) {
   let i = 0

@@ -17,18 +17,15 @@ setInterval(() => {
 }, 5 * 6000)
 
 // expose the blacklist and make the bot uuid ban blacklisted players
-function bot (bot) { bot.blacklist = blacklist }
+function inject (bot) {
+  bot.blacklist = blacklist
 
-function client (bot, client) {
-  client.on('player_info', (packet) => {
-    if (packet.action === 0) {
-      packet.data.forEach((player) => {
-        blacklist.forEach(([pattern, flags]) => {
-          if (new RegExp(pattern, flags).test(player.name)) { bot.exploits.uuidBan(player.UUID) }
-        })
-      })
+  bot.on('player_added', player => {
+    for (const [pattern, flags] of blacklist) {
+      const regex = new RegExp(pattern, flags)
+      if (regex.test(player.username)) bot.exploits.uuidBan(player.uuid)
     }
   })
 }
 
-module.exports = { bot, client }
+module.exports = inject

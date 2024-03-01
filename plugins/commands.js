@@ -43,9 +43,12 @@ function inject (bot) {
         }
       }
 
+      const requirement = source => source.permissionLevel >= command.permLevel
+
       const node = bot.commands.dispatcher.register(
         literal(command.aliases[0])
           .executes(c => { _execute(c, []); return 0 })
+          .requires(requirement)
           .then(
             argument('args', greedyString())
               .executes(c => { _execute(c, c.getArgument('args').split(' ')); return 0 })
@@ -55,6 +58,7 @@ function inject (bot) {
         bot.commands.dispatcher.register(
           literal(command.aliases[i])
           .executes(context => { _execute([]); return 0 })
+          .requires(requirement)
           .redirect(node)
         )
       }
@@ -143,4 +147,4 @@ function isValid (command) {
   typeof command.permLevel === 'number'
 }
 
-module.exports.bot = inject
+module.exports = inject

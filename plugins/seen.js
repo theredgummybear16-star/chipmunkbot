@@ -17,7 +17,7 @@ setInterval(() => {
 }, 5 * 6000)
 
 // expose the data to the bot
-function bot (bot) {
+function inject (bot) {
   bot.seen = seen
 
   bot.on('player_added', player => {
@@ -40,4 +40,4 @@ function bot (bot) {
   })
 }
 
-module.exports = { bot }
+module.exports = inject

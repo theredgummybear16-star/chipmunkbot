@@ -74,7 +74,7 @@ function inject (bot) {
     function handleLine (line) {
       if (bot.host !== bot.console.host && bot.console.host !== 'all') return
       if (line.startsWith('.')) {
-        const source = new CommandSource({ bot, sendFeedback })
+        const source = new CommandSource({ bot, permissionLevel: Infinity, sendFeedback })
         bot.commands.execute(line.substring(1), source)
       } else {
         bot.fancyMsg('test', '_ChipMC_', line)
@@ -89,4 +89,4 @@ function inject (bot) {
   }
 }
 
-module.exports.bot = inject
+module.exports = inject

@@ -3,26 +3,18 @@ const { EventEmitter } = require('events')
 const fs = require('fs')
 const path = require('path')
 
+const plugins = []
+for (const filename of fs.readdirSync('plugins')) {
+  if (!filename.endsWith('.js')) return
+  plugins.push(require(path.resolve('plugins', filename)))
+}
+
 function createBot (options = {}) {
   // defaults
   options.username ??= 'Bot'
   // options.password = options.password ?? null
   options.prefix ??= '!'
   options.brand ??= 'vanilla' // found that mineflayer has this so i added it here lol
-
-  options.plugins ??= {}
-  fs.readdirSync(
-    'plugins'
-  ).forEach((file) => { // populate plugins array
-    if (file.endsWith('.js') && options.plugins[file] == null) {
-      options.plugins[file] = require(path.resolve('plugins', file))
-    }
-  })
-  const plugins = []
-  Object.keys(options.plugins).forEach((key) => {
-    const plugin = options.plugins[key]
-    if (plugin) plugins.push(plugin)
-  })
 
   options.colors ??= {}
   options.colors.primary ??= 'white'
@@ -99,23 +91,19 @@ function createBot (options = {}) {
       bot._client.write('teleport_confirm', { teleportId: packet.teleportId })
     })
 
-    // plugin injection
-    bot.plugins.forEach((plugin) => {
-      if (typeof plugin.client === 'function') plugin.client(bot, bot._client)
+    bot._client.on('packet', (data, meta) => {
+      bot.emit('packet', data, meta);
+      bot.emit('packet.' + meta.name, data);
     })
   })
   bot._client = options.client ?? mc.createClient(options)
   bot.emit('set_client', bot._client)
 
-  bot.plugins.forEach((plugin) => {
-    if (typeof plugin.bot === 'function') plugin.bot(bot)
-  })
+  for (const plugin of plugins) plugin(bot)
 
   function loadPlugin (plugin) {
     try {
-      if (typeof plugin.bot === 'function') plugin.bot(bot)
-      if (typeof plugin.client === 'function') plugin.client(bot, bot._client)
-      bot.plugins.push(plugin)
+      plugin(bot)
     } catch (e) {
       console.log(`Error loading ${plugin}:`)
       console.log(require('util').inspect(e))

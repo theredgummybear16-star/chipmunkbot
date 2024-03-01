@@ -2,10 +2,10 @@ const nbt = require('prismarine-nbt')
 
 const gamemodes = ['survival', 'creative', 'adventure', 'spectator']
 
-function inject (bot, client) {
+function inject (bot) {
   bot.players = []
 
-  client.on('player_info', packet => {
+  bot.on('packet.player_info', packet => {
     for (const player of packet.data) {
       if (packet.action & 1) addPlayer(player)
       if (packet.action & 2) initializeChat(player)
@@ -13,6 +13,12 @@ function inject (bot, client) {
       if (packet.action & 8) updateListed(player)
       if (packet.action & 16) updateLatency(player)
       if (packet.action & 32) updateDisplayName(player)
+    }
+  })
+
+  bot.on('packet.player_remove', packet => {
+    for (const uuid of packet.players) {
+      removePlayer(uuid) 
     }
   })
 
@@ -65,13 +71,13 @@ function inject (bot, client) {
   }
 
   async function removePlayer (uuid) {
-    const target = bot.players.find(_player => _player.uuid === player.uuid)
+    const target = bot.players.find(_player => _player.uuid === uuid)
     if (target == null) return
 
     // Check that the player actually left
     const completions = await bot.tabComplete('scoreboard players add ')
     for (const match of completions.matches) {
-      if (match.tooltip) return
+      if (match.tooltip) continue
 
       if (match.match === target.username) {
         target.listed = false
@@ -83,7 +89,7 @@ function inject (bot, client) {
     bot.emit('player_removed', target)
   }
 
-  client.on('end', () => (bot.players = []))
+  bot.on('end', () => (bot.players = []))
 }
 
-module.exports.client = inject
+module.exports = inject

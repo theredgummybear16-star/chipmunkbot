@@ -1,17 +1,17 @@
-function inject (bot, client) {
+function inject (bot) {
   const transactions = {}
   let transactionId = 0
 
   function tabComplete (text) {
     return new Promise(resolve => {
       transactions[transactionId] = resolve
-      client.write('tab_complete', { transactionId, text })
+      bot._client.write('tab_complete', { transactionId, text })
 
       transactionId = (transactionId + 1) % 256
     })
   }
 
-  client.on('tab_complete', packet => {
+  bot.on('packet.tab_complete', packet => {
     if (!transactions[packet.transactionId]) return
 
     transactions[packet.transactionId](packet)
@@ -21,4 +21,4 @@ function inject (bot, client) {
   bot.tabComplete = tabComplete 
 }
 
-module.exports.client = inject
+module.exports = inject

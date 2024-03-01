@@ -128,4 +128,4 @@ function inject (bot) {
   return result
 }*/
 
-module.exports.bot = inject
+module.exports = inject
