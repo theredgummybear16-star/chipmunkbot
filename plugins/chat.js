@@ -6,19 +6,12 @@ function inject (bot) {
     queue: [],
     patterns: [],
     message (message) {
-      const acc = 0
-      const bitset = Buffer.allocUnsafe(3)
-   
-      bitset[0] = acc & 0xFF
-      bitset[1] = (acc >> 8) & 0xFF
-      bitset[2] = (acc >> 16) & 0xFF
-      
       bot._client.write('chat_message', {
         message,
         timestamp: BigInt(Date.now()),
         salt: 0n,
         offset: 0,
-        acknowledged: bitset
+        acknowledged: Buffer.allocUnsafe(3)
       })
     },
     
@@ -82,7 +75,7 @@ function inject (bot) {
   })
 
   bot.on('packet.player_chat', (packet) => {
-    const message = packet.unsignedChatContent ? parseText(nbt.simplify(packet.unsignedChatContent)) : packet.plainMessage
+    const message = parseText(packet.unsignedChatContent ? nbt.simplify(packet.unsignedChatContent) : packet.plainMessage)
     bot.emit('chat', message, { sender: packet.senderUuid })
   })
 

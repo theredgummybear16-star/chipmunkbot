@@ -14,7 +14,7 @@ function inject (bot) {
   bot.on('chat', ({ raw }) => {
     const filtered = _filter(raw)
     bot.chatFilter._lines = [...bot.chatFilter._lines, ...filtered.split('\n')]
-    while (bot.chatFilter._lines.length > 99) {
+    while (bot.chatFilter._lines.length > 100) {
       bot.chatFilter._lines.shift()
     }
 
