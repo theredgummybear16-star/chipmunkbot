@@ -1,4 +1,4 @@
-const nbt = require('prismarine-nbt')
+const { parseNbtText } = require('../util/chat/serialization.js')
 
 const gamemodes = ['survival', 'creative', 'adventure', 'spectator']
 
@@ -67,7 +67,7 @@ function inject (bot) {
     const target = bot.players.find(_player => _player.uuid === player.uuid)
     if (target == null) return
 
-    target.displayName = nbt.simplify(player.displayName)
+    target.displayName = parseNbtText(player.displayName)
   }
 
   async function removePlayer (uuid) {

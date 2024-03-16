@@ -8,9 +8,11 @@
     "fluent-ffmpeg": "^2.1.2",
     "json5": "^2.2.3",
     "kahoot.js-api": "^2.4.0",
+    "matrix-js-sdk": "^31.5.0",
     "minecraft-protocol": "^1.26.5",
     "moment": "^2.29.1",
     "prismarine-nbt": "^2.2.0",
+    "prismarine-registry": "^1.7.0",
     "rfb2": "^0.2.2",
     "standard": "^16.0.4",
     "urban-dictionary": "git+https://code.chipmunk.land/ChipmunkMC/urban-dictionary.git"

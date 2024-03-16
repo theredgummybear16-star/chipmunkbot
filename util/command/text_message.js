@@ -1,4 +1,4 @@
-const parseText = require('./text_parser.js')
+const parseText = require('../text_parser.js')
 
 class TextMessage {
   constructor (text) {

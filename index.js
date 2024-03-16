@@ -4,6 +4,7 @@ const fs = require('fs')
 const path = require('path')
 const moment = require('moment')
 const json5 = require('json5')
+const matrix = require('matrix-js-sdk')
 
 if (!fs.existsSync('config.json5')) {
   fs.copyFileSync(path.join(__dirname, 'default.json5'), 'config.json5')
@@ -31,8 +32,19 @@ const rl = readline.createInterface({
   prefix: '> '
 })
 
+const matrixClients = {}
+for (const key in config.matrixClients) {
+  const client = matrix.createClient(config.matrixClients[key])
+  matrixClients[key] = client
+
+  client.startClient()
+}
+
 for (const options of config.bots) {
-  const bot = createBot(options)
+  const mergedOptions = { ...(config.all ?? {}), ...options }
+  if (mergedOptions.matrix && typeof mergedOptions.matrix.client !== 'object') mergedOptions.matrix.client = matrixClients[mergedOptions.matrix.client]
+
+  const bot = createBot(mergedOptions)
 
   bot.on('error', console.error)
 

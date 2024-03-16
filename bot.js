@@ -94,9 +94,10 @@ function createBot (options = {}) {
     })
   })
   bot._client = options.client ?? mc.createClient(options)
-  bot.emit('set_client', bot._client)
 
-  for (const plugin of plugins) plugin(bot, options)
+  for (const plugin of plugins) plugin(bot, options) // Load plugins before emitting set_client so that plugins can listen for the event
+
+  bot.emit('set_client', bot._client)
 
   function loadPlugin (plugin) {
     try {

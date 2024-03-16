@@ -1,14 +1,14 @@
 function inject (bot) {
   bot.fancyMsg = function (rank, username, message) {
-    bot.core.run(`/tellraw @a ${JSON.stringify([
+    bot.tellraw([
       { text: '', color: 'gray' },
       { text: '[', color: 'dark_gray' },
       rank,
       { text: '] ', color: 'dark_gray' },
-      { text: username, color: bot.colors.secondary },
+      [{ text: '', color: bot.colors.secondary }, username],
       { text: ' › ', color: 'dark_gray' },
       message
-    ])}`)
+    ], '@a')
   }
 }
 

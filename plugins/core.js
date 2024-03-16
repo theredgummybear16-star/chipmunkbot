@@ -2,9 +2,6 @@ const nbt = require('prismarine-nbt')
 const mcNamespace = 'minecraft:'
 
 function inject (bot) {
-  let mcData = require('minecraft-data')('1.17.1')
-  bot.on('login', () => (mcData = require('minecraft-data')(bot._client.version)))
-
   bot.core = {
     size: { start: { x: 0, y: 0, z: 0 }, end: { x: 15, y: 0, z: 15 } },
 
@@ -16,7 +13,7 @@ function inject (bot) {
     refill () {
       const refillCommand = `/fill ${this.start.x} ${this.start.y} ${this.start.z} ${this.end.x} ${this.end.y} ${this.end.z} repeating_command_block{CustomName:'""'}`
       const location = { x: Math.floor(bot.position.x), y: Math.floor(bot.position.y) - 1, z: Math.floor(bot.position.z) }
-      const commandBlockId = mcData?.itemsByName.command_block.id
+      const commandBlockId = bot.registry?.itemsByName.command_block.id
 
       bot._client.write('set_creative_slot', {
         slot: 36,

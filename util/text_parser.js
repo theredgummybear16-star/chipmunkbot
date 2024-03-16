@@ -94,8 +94,6 @@ function parseJson (json, parent) {
   if (json.obfuscated) raw += '§k'
   if (json.text) {
     raw += json.text
-  } else if (json['']) {
-    raw += json['']
   }
   if (json.translate) { // I checked with the native minecraft code. This is how Minecraft does the matching and group indexing. -hhhzzzsss
     let format = language[json.translate]
@@ -104,7 +102,7 @@ function parseJson (json, parent) {
 
     const _with = json.with ?? []
     let i = 0
-    raw += format.replace(/%(?:(\\d+)\\$)?(s|%)/g, (g0, g1) => {
+    raw += format.replace(/%(?:(\d+)\$)?(s|%)/g, (g0, g1) => {
       if (g0 === '%%') {
         return '%'
       } else {

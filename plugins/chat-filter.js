@@ -4,13 +4,12 @@ const nbt = require('prismarine-nbt')
 
 // filter the chat
 function inject (bot) {
-  // const mcData = require('minecraft-data')(bot._client.version)
-  // const { id } = mcData.itemsByName.cod
   bot.chatFilter = {
     enabled: false,
     _lines: Array(100).fill(''),
     _filter
   }
+  /*
   bot.on('chat', ({ raw }) => {
     const filtered = _filter(raw)
     bot.chatFilter._lines = [...bot.chatFilter._lines, ...filtered.split('\n')]
@@ -23,7 +22,7 @@ function inject (bot) {
         slot: 36,
         item: {
           present: true,
-          itemId: /* id */1,
+          itemId: /* id *//*1,
           itemCount: 1,
           nbtData: nbt.comp({
             i: nbt.string('\xa7r' + bot.chatFilter._lines.join('\xa7r\n'))
@@ -35,6 +34,7 @@ function inject (bot) {
       }, 50)
     }
   })
+  */
 }
 
 function _filter (message) {

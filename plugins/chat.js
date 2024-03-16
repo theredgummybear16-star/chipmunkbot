@@ -1,5 +1,5 @@
-const parseText = require('./../util/text_parser.js')
-const nbt = require('prismarine-nbt')
+const { parseNbtText } = require('../util/chat/serialization.js')
+const parseText = require('../util/text_parser.js')
 
 function inject (bot) {
   bot.chat = {
@@ -40,51 +40,32 @@ function inject (bot) {
     }
   }, 200)
 
-  bot.on('chat', (message, packet) => {
-    bot.console.log(`[${bot.host}] ${message.raw}`)
-
-    const msg = message.raw
-    if (msg.match(/<.*§r> §r.*/g)) {
-      if (packet.sender === '00000000-0000-0000-0000-000000000000') return
-      const player = bot.players.find(player => player.uuid === packet.sender)
-      const message = msg.split('§r> §r')[1]
-      bot.emit('message', player, message)
-    } else if (msg.match(/<.*> .*/g)) {
-      if (packet.sender === '00000000-0000-0000-0000-000000000000') return
-      const player = bot.players.find(player => player.uuid === packet.sender)
-      const message = msg.split('> ')[1]
-      bot.emit('message', player, message)
-    } else if (msg.match(/.* .*§r:§r §.*/g)) {
-      if (packet.sender === '00000000-0000-0000-0000-000000000000') return
-      const player = bot.players.find(player => player.uuid === packet.sender)
-      const message = msg.split('§r:§r ')[1].substring(2)
-      bot.emit('message', player, message)
-    } else if (msg.match(/§.*§b: \/.*/g)) {
-      let username = msg.split('§b: ')[0]
-      if (username.startsWith('§b')) { username = username.slice(2) }
-      const player = bot.players.find(player => player.username === username)
-      if (player == null) return
-      const command = msg.split('§b: ')[1]
-      bot.emit('cspy', player, command)
-    }
-  })
-
   bot.on('packet.profileless_chat', (packet) => {
-    const message = parseText(nbt.simplify(packet.message))
-    bot.emit('chat', message, packet)
+    const message = parseNbtText(packet.message)
+    const senderName = parseNbtText(packet.name)
+    const type = bot.registry?.chatFormattingById[packet.type]
+
+    bot.emit('profileless_chat', { message, senderName, type })
+    bot.emit('chat', message)
   })
 
-  bot.on('packet.player_chat', (packet) => {
-    const message = parseText(packet.unsignedChatContent ? nbt.simplify(packet.unsignedChatContent) : packet.plainMessage)
-    bot.emit('chat', message, { sender: packet.senderUuid })
+  bot.on('packet.player_chat', (packet) => {console
+    const unsigned = parseNbtText(packet.unsignedChatContent)
+    const sender = bot.players.find(player => player.uuid === packet.senderUuid)
+    const type = bot.registry?.chatFormattingById[packet.type]
+
+    bot.emit('player_chat', { unsigned, sender, type })
+    bot.emit('chat', unsigned)
   })
 
   bot.on('packet.system_chat', (packet) => {
-    const json = nbt.simplify(packet.content)
-    if (json?.translate === 'advMode.setCommand.success') return
+    if (packet.isActionBar) return
 
-    const message = parseText(json)
-    bot.emit('chat', message, packet)
+    const message = parseNbtText(packet.content)
+    if (message?.translate === 'advMode.setCommand.success') return
+
+    bot.emit('system_chat', message)
+    bot.emit('chat', message)
   })
 }
 

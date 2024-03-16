@@ -1,7 +1,7 @@
 const fs = require('fs')
 const util = require('util')
 const moment = require('moment')
-const CommandSource = require('../util/command_source')
+const CommandSource = require('../util/command/command_source')
 const parseText = require('../util/text_parser')
 const ansimap = {
   0: '\x1b[0m\x1b[30m',
@@ -82,7 +82,7 @@ function inject (bot) {
       }
     }
 
-    function sendFeedback (message) {
+    function sendFeedback (text, sendFeedback) {
       const { raw } = parseText(message)
       bot.console.log(raw)
     }
