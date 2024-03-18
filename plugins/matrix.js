@@ -1,6 +1,6 @@
 const matrix = require('matrix-js-sdk')
-const htmlStringify = require('../util/chat/html_stringifier')
 const CommandSource = require('../util/command/command_source')
+const htmlStringify = require('../util/chat/stringify/html')
 
 function inject (bot, options) {
   if (!options.matrix?.enabled) return
@@ -8,17 +8,33 @@ function inject (bot, options) {
   bot.matrix = {
     client: options.matrix.client ?? matrix.createClient(options.matrix),
     roomId: options.matrix.roomId,
-    commandPrefix: options.matrix.commandPrefix
+    commandPrefix: options.matrix.commandPrefix,
+    inviteUrl: String(options.matrix.inviteUrl)
   }
 
-  bot.on('chat', async message => {
-    sendMessage(message)
+  const startTime = Date.now()
+
+  bot.on('chat_html', async html => {
+    sendMessage(html)
   })
 
+  const matrixPrefix = {
+    text: 'ChipmunkBot Matrix',
+    hoverEvent: {
+      action: 'show_text',
+      contents: 'Click to copy the invite link for the Matrix space to your clipboard!'
+    },
+    clickEvent: {
+      action: 'copy_to_clipboard', // * Minecraft, and Java's URL class in general, seem to hate `#`, so open_url does not work.
+      value: bot.matrix.inviteUrl
+    }
+  }
+
   bot.matrix.client.on('Room.timeline', (event, room, toStartOfTimeline) => {
-    if (event.getRoomId() !== bot.matrix.roomId || event.getType() !== 'm.room.message' || event.sender.userId === bot.matrix.client.getUserId()) return
+    if (event.getRoomId() !== bot.matrix.roomId || event.getType() !== 'm.room.message' || event.getTs() < startTime || event.sender.userId === bot.matrix.client.getUserId()) return
 
     const content = event.getContent()
+    const permissionLevel = event.sender.powerLevelNorm
     let message = content.body
 
     if (content.url) {
@@ -31,7 +47,7 @@ function inject (bot, options) {
         }
       }
     } else if (message.startsWith(bot.matrix.commandPrefix)) {
-      const source = new CommandSource({ bot, permissionLevel: 1, sendFeedback })
+      const source = new CommandSource({ bot, permissionLevel, sendFeedback })
       bot.commands.execute(message.substring(bot.matrix.commandPrefix.length), source)
 
       return
@@ -41,21 +57,19 @@ function inject (bot, options) {
       text: String(event.sender.rawDisplayName || event.sender.name || event.sender.userId),
       hoverEvent: {
         action: 'show_text',
-        contents: ['User ID: ', String(event.sender.userId), '\nClick to copy the user id']
+        contents: [String(event.sender.userId), '\nPermission Level: ', String(permissionLevel), '\n\nClick to copy the User ID']
       },
       clickEvent: {
         action: 'copy_to_clipboard',
         value: String(event.sender.userId)
       }
     }
-    bot.fancyMsg('ChipmunkBot Matrix', senderText, message)
+    bot.fancyMsg(matrixPrefix, senderText, message)
   })
 
   let dequeuingMessages = false
   let queue = []
-  async function sendMessage (message) {
-    const html = htmlStringify(message, { lang: bot.registry.language })
-
+  async function sendMessage (html) {
     queue.push(html)
     if (dequeuingMessages) return
 
@@ -85,7 +99,8 @@ function inject (bot, options) {
   }
 
   function sendFeedback (text, sendFeedback) {
-    sendMessage(text)
+    const html = htmlStringify(text, { lang: bot.registry.language })
+    sendMessage(html)
   }
 }
 

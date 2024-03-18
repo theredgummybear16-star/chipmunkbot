@@ -1,4 +1,4 @@
-const parseText = require('../text_parser.js')
+const plainStringify = require('../chat/stringify/plain')
 
 class TextMessage {
   constructor (text) {
@@ -6,8 +6,7 @@ class TextMessage {
   }
 
   getString () {
-    const { clean } = parseText(this.text)
-    return clean
+    return plainStringify(this.text, { lang: {} })
   }
 
   toString () {

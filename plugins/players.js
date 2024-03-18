@@ -1,4 +1,4 @@
-const { parseNbtText } = require('../util/chat/serialization.js')
+const { parseNbtText } = require('../util/chat/utility')
 
 const gamemodes = ['survival', 'creative', 'adventure', 'spectator']
 

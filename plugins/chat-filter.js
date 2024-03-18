@@ -9,20 +9,19 @@ function inject (bot) {
     _lines: Array(100).fill(''),
     _filter
   }
-  /*
-  bot.on('chat', ({ raw }) => {
-    const filtered = _filter(raw)
+  bot.on('chat_color_code', message => {
+    const filtered = _filter(message)
     bot.chatFilter._lines = [...bot.chatFilter._lines, ...filtered.split('\n')]
     while (bot.chatFilter._lines.length > 100) {
       bot.chatFilter._lines.shift()
     }
 
-    if (raw !== filtered) {
+    if (message !== filtered) {
       bot._client.write('set_creative_slot', {
         slot: 36,
         item: {
           present: true,
-          itemId: /* id *//*1,
+          itemId: 1,
           itemCount: 1,
           nbtData: nbt.comp({
             i: nbt.string('\xa7r' + bot.chatFilter._lines.join('\xa7r\n'))
@@ -30,11 +29,10 @@ function inject (bot) {
         }
       })
       setTimeout(() => {
-        bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ nbt: 'SelectedItem.tag.i', entity: bot.uuid }))
+        bot.core.run('minecraft:tellmessage @a ' + JSON.stringify({ nbt: 'SelectedItem.tag.i', entity: bot.uuid }))
       }, 50)
     }
   })
-  */
 }
 
 function _filter (message) {

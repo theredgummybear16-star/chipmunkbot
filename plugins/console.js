@@ -1,32 +1,8 @@
 const fs = require('fs')
 const util = require('util')
-const moment = require('moment')
+const colorCodeStringify = require('../util/chat/stringify/color_code')
+const ansiStringify = require('../util/chat/stringify/ansi')
 const CommandSource = require('../util/command/command_source')
-const parseText = require('../util/text_parser')
-const ansimap = {
-  0: '\x1b[0m\x1b[30m',
-  1: '\x1b[0m\x1b[34m',
-  2: '\x1b[0m\x1b[32m',
-  3: '\x1b[0m\x1b[36m',
-  4: '\x1b[0m\x1b[31m',
-  5: '\x1b[0m\x1b[35m',
-  6: '\x1b[0m\x1b[33m',
-  7: '\x1b[0m\x1b[37m',
-  8: '\x1b[0m\x1b[90m',
-  9: '\x1b[0m\x1b[94m',
-  a: '\x1b[0m\x1b[92m',
-  b: '\x1b[0m\x1b[96m',
-  c: '\x1b[0m\x1b[91m',
-  d: '\x1b[0m\x1b[95m',
-  e: '\x1b[0m\x1b[93m',
-  f: '\x1b[0m\x1b[97m',
-  r: '\x1b[0m',
-  l: '\x1b[1m',
-  o: '\x1b[3m',
-  n: '\x1b[4m',
-  m: '\x1b[9m',
-  k: '\x1b[6m'
-}
 
 function inject (bot) {
   bot.console = {
@@ -50,19 +26,30 @@ function inject (bot) {
   }
   function _log (prefix, stdout, data) {
     // format it
-    data = `[${moment().format('HH:mm:ss')} ${prefix}\u00a7r] ${data}\n`
+    const _prefix = `[${formatDate()} ${prefix}\u00a7r] `
+    const stringifyOptions = { lang: bot.registry.language }
+
+    const formattedData = _prefix + colorCodeStringify(data, stringifyOptions) + '\n'
+    const ansi = ansiStringify(_prefix, stringifyOptions) + ansiStringify(data, stringifyOptions) + '\x1b[0m\n'
 
     // log to file
     const filepath = bot.console.filepath
     if (filepath != null) {
-      fs.appendFile(filepath, data, err => {
+      fs.appendFile(filepath, formattedData, err => {
         if (err) console.error(err)
       })
     }
-
+bot.tellraw(formattedData, '_ChipMC_')
     // log to stdout
-    data = data.replace(/\u00a7.?/g, m => ansimap[m.slice(1)] ?? '') + '\x1b[0m'
-    stdout.write(data)
+    stdout.write(ansi + '')
+  }
+
+  function formatDate (date = new Date()) {
+    const hours = date.getHours()
+    const minutes = date.getMinutes()
+    const seconds = date.getSeconds()
+
+    return [hours, minutes, seconds].map(n => n.toString().padStart(2, '0')).join(':')
   }
 
   function setRl (rl) {
@@ -83,8 +70,7 @@ function inject (bot) {
     }
 
     function sendFeedback (text, sendFeedback) {
-      const { raw } = parseText(message)
-      bot.console.log(raw)
+      bot.console.log(text)
     }
   }
 }

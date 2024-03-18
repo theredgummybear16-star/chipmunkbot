@@ -4,6 +4,7 @@ const util = require('util')
 const { CommandDispatcher, builder: { LiteralArgumentBuilder: { literal }, RequiredArgumentBuilder: { argument } }, arguments: { StringArgumentType: { greedyString } }, exceptions: { CommandSyntaxException } } = require('brigadier-commands')
 const CommandSource = require('../util/command/command_source')
 const TextMessage = require('../util/command/text_message')
+const colorCodeStringify = require('../util/chat/stringify/color_code')
 
 function inject (bot) {
   bot.commands = {
@@ -16,16 +17,14 @@ function inject (bot) {
     isValid
   }
 
-  /*
-  bot.on('message', (player, message) => {
-    if (!message.startsWith(bot.prefix)) return
+  bot.on('message', ({ sender, plain }) => {
+    if (!plain.startsWith(bot.prefix)) return
 
     function sendFeedback (message) {
-      bot.core.run('minecraft:tellraw @a ' + JSON.stringify(message))
+      bot.tellraw(message, '@a')
     }
-    bot.commands.execute(message.substring(bot.prefix.length), new CommandSource({ bot, player, sendFeedback }))
+    bot.commands.execute(plain.substring(bot.prefix.length), new CommandSource({ bot, player: sender, sendFeedback }))
   })
-  */
 
   function add (command) {
     if (command.register) {

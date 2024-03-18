@@ -1,12 +1,8 @@
-const { colors } = require('./formatting.json')
+const { colors } = require('../formatting.json')
+const { normalize } = require('../utility')
 
-const colorsByName = {}
-const colorsByCode = {}
-for (const color of colors) {
-  const hex = '#' + color.rgb.toString(16).padStart(6, '0')
-  colorsByName[color.name] = hex
-  colorsByCode[color.code] = hex
-}
+const colormap = Object.fromEntries(colors.map(color => [color.name, color.rgb]))
+const colorcodemap = Object.fromEntries(colors.map(color => [color.code, color.rgb]))
 
 const reservedCharacters = {
   '"': '&quot;',
@@ -22,7 +18,7 @@ function htmlStringify (text, { lang = {} } = {}) {
   let string = ''
 
   if (text.text != null) string += preprocessText(text.text)
-  if (text.translate != null) {
+  else if (text.translate != null) {
     let format
     if (Object.hasOwn(lang, text.translate)) format = lang[text.translate]
     else if (text.fallback != null) format = text.fallback
@@ -42,8 +38,8 @@ function htmlStringify (text, { lang = {} } = {}) {
       return ''
     })
   }
-  if (text.selector != null) string += preprocessText(text.selector)
-  if (text.keybind) {
+  else if (text.selector != null) string += preprocessText(text.selector)
+  else if (text.keybind) {
     // TODO
   }
 
@@ -53,7 +49,10 @@ function htmlStringify (text, { lang = {} } = {}) {
     }
   }
 
-  if (text.color) string = `<font color="${text.color[0] === '#' ? ('#' + text.color.substring(1).padStart(6, '0')) : colorsByName[text.color]}">${string}</font>`
+  if (text.color) {
+    const rgb = text.color[0] === '#' ? parseInt(text.color.substring(1), 16) : colormap[text.color]
+    if (rgb) string = `<font color="${rgb.toString(16).padStart(6, '0')}">${string}</font>`
+  }
 
   // formatting
   if (text.bold) string = `<b>${string}</b>`
@@ -78,7 +77,7 @@ function preprocessText (input) {
       const code = input.substring(i, i + 2)
       i++
 
-      const hex = colorsByCode[code]
+      const hex = colorcodemap[code]
       if (hex) {
         string += closing
         string += `<font color="${hex}">`
@@ -93,10 +92,10 @@ function preprocessText (input) {
       }
 
       if (code === '§l') { string += '<b>'; closing += '</b>' }
-      if (code === '§o') { string += '<i>'; closing += '</i>' }
-      if (code === '§n') { string += '<u>'; closing += '</u>' }
-      if (code === '§m') { string += '<strike>'; closing += '</strike>' }
-      if (code === '§k') { string += '<blink>'; closing += '</blink>' }
+      else if (code === '§o') { string += '<i>'; closing += '</i>' }
+      else if (code === '§n') { string += '<u>'; closing += '</u>' }
+      else if (code === '§m') { string += '<strike>'; closing += '</strike>' }
+      else if (code === '§k') { string += '<blink>'; closing += '</blink>' }
 
       continue // Do not append the escape sequence itself to the string
     }
@@ -107,17 +106,6 @@ function preprocessText (input) {
   string += closing
 
   return string
-}
-
-function normalize (text) {
-  if (typeof text === 'string') return { text }
-  if (Array.isArray(text)) {
-    const text2 = [...text]
-    const text3 = { ...normalize(text2.shift()) }
-    text3.extra = text2
-    return text3
-  }
-  return text
 }
 
 module.exports = htmlStringify

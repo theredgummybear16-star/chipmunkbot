@@ -18,11 +18,11 @@
     {"name": "white", "code": "§f", "ansi": "\u001b[0m\u001b[97m", "rgb": 16777215}
   ],
   "formatting": [
-    {"name": "bold", "code": "§l"},
-    {"name": "italic", "code": "§o"},
-    {"name": "underlined", "code": "§n"},
-    {"name": "strikethrough", "code": "§m"},
-    {"name": "obfuscated", "code": "§k"}
+    {"name": "bold", "code": "§l", "ansi": "\u001b[1m"},
+    {"name": "italic", "code": "§o", "ansi": "\u001b[3m"},
+    {"name": "underlined", "code": "§n", "ansi": "\u001b[4m"},
+    {"name": "strikethrough", "code": "§m", "ansi": "\u001b[9m"},
+    {"name": "obfuscated", "code": "§k", "ansi": "\u001b[6m"}
   ],
   "reset": {"name": "reset", "code": "§r", "ansi": "\u001b[0m"}
 }

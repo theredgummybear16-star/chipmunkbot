@@ -1,10 +1,17 @@
-const { parseNbtText } = require('../util/chat/serialization.js')
-const parseText = require('../util/text_parser.js')
+const { parseNbtText } = require('../util/chat/utility')
+
+const plainStringify = require('../util/chat/stringify/plain')
+const colorCodeStringify = require('../util/chat/stringify/color_code')
+const htmlStringify = require('../util/chat/stringify/html')
+const ansiStringify = require('../util/chat/stringify/ansi')
+
+const kaboomParser = require('../util/chat/message_parser/kaboom')
 
 function inject (bot) {
   bot.chat = {
     queue: [],
-    patterns: [],
+    parsers: [kaboomParser],
+
     message (message) {
       bot._client.write('chat_message', {
         message,
@@ -31,7 +38,7 @@ function inject (bot) {
   }
 
   setInterval(() => {
-    if (!bot.loggedIn) { return }
+    if (!bot.loggedIn) return
 
     const message = bot.chat.queue.shift()
     if (message != null) {
@@ -47,15 +54,20 @@ function inject (bot) {
 
     bot.emit('profileless_chat', { message, senderName, type })
     bot.emit('chat', message)
+
+    tryParsingMessage(message, { senderName, players: bot.players, lang: bot.registry.language })
   })
 
-  bot.on('packet.player_chat', (packet) => {console
+  bot.on('packet.player_chat', (packet) => {
+    const plain = packet.plainMessage
     const unsigned = parseNbtText(packet.unsignedChatContent)
     const sender = bot.players.find(player => player.uuid === packet.senderUuid)
     const type = bot.registry?.chatFormattingById[packet.type]
 
-    bot.emit('player_chat', { unsigned, sender, type })
+    bot.emit('player_chat', { plain, unsigned, sender, type: type.name })
     bot.emit('chat', unsigned)
+
+    tryParsingMessage(unsigned, { senderUuid: sender.uuid, players: bot.players, lang: bot.registry.language, plain })
   })
 
   bot.on('packet.system_chat', (packet) => {
@@ -67,6 +79,28 @@ function inject (bot) {
     bot.emit('system_chat', message)
     bot.emit('chat', message)
   })
+
+  bot.on('chat', message => {
+    const stringifyOptions = { lang: bot.registry.language }
+    bot.emit('chat_plain', plainStringify(message, stringifyOptions))
+    bot.emit('chat_color_code', colorCodeStringify(message, stringifyOptions))
+    bot.emit('chat_ansi', ansiStringify(message, stringifyOptions))
+    bot.emit('chat_html', htmlStringify(message, stringifyOptions))
+
+    bot.console.log(message)
+  })
+
+
+  function tryParsingMessage (message, data) {
+    let parsed
+    for (const parser of bot.chat.parsers) {
+      parsed = parser(message, data)
+      if (parsed) break
+    }
+
+    if (!parsed) return
+    bot.emit('message', parsed)
+  }
 }
 
 module.exports = inject
