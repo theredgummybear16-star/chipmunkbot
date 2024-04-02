@@ -1,4 +1,7 @@
-const { CommandDispatcher, builder: { LiteralArgumentBuilder: { literal }, RequiredArgumentBuilder: { argument } }, arguments: { StringArgumentType: { greedyString } } } = require('brigadier-commands')
+const { literal, argument, greedyString, DynamicCommandExceptionType } = require('brigadier-commands')
+const TextMessage = require('../util/command/text_message')
+
+const UNKNOWN_COMMAND_ERROR = new DynamicCommandExceptionType(command => new TextMessage(['Unknown command: ', command]))
 
 module.exports = {
   register (dispatcher) {
@@ -60,6 +63,7 @@ module.exports = {
 
     const commandName = context.getArgument('command')
     let node = nodes.find(node => node.name === commandName)
+    if (!node) throw UNKNOWN_COMMAND_ERROR.create(commandName)
     if (node.redirect) node = node.redirect
 
     const aliases = [node, ...nodes.filter(_node => _node.redirect === node)].map(node => node.name)
@@ -68,7 +72,7 @@ module.exports = {
     let msg
     if (usages.length !== 1) {
       msg = [
-        { text: bot.prefix + node.name, color: bot.colors.primary },
+        { text: bot.prefix + node.name, ...bot.styles.primary },
         { text: ' (' + aliases.join(', ') + ')', color: 'white' },
         { text: ` - ${node.description}\n`, color: 'gray' }
       ]
@@ -76,18 +80,18 @@ module.exports = {
         msg.push(bot.prefix + node.name)
         msg.push({
           text: ` ${usage}\n`,
-          color: bot.colors.secondary,
+          ...bot.styles.secondary,
           clickEvent: { action: 'suggest_command', value: node.name + ' ' + usage }
         })
       })
       msg[msg.length - 1].text = msg[msg.length - 1].text.slice(0, -1)
     } else {
       msg = [
-        { text: bot.prefix + node.name, color: bot.colors.primary },
+        { text: bot.prefix + node.name, ...bot.styles.primary },
         { text: ' (' + aliases.join(', ') + ')', color: 'white' },
         {
           text: ` ${usages[0]}`,
-          color: bot.colors.secondary,
+          ...bot.styles.secondary,
           clickEvent: { action: 'suggest_command', value: node.name + ' ' + usages[0] }
         },
         { text: ` - ${node.description}`, color: 'gray' }

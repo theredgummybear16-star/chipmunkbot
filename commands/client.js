@@ -1,66 +1,110 @@
-const name = 'client'
-const description = 'Creates and manages clients using minecraft-protocol.'
-const usages = ['create <options (json)>', 'end <i>', 'write <i> <name> <data (json)>', 'list']
-const aliases = ['client']
-const enabled = true
-
-const permLevel = 0
-
+const { literal, argument, string, DynamicCommandExceptionType } = require('brigadier-commands')
+const { json } = require('../util/command/argument/json')
+const TextMessage = require('../util/command/text_message')
 const mc = require('minecraft-protocol')
-const clients = []
-const sectionRegex = /\u00a7.?/g
-const util = require('util')
 
-function execute (bot, cmd, player, args, handler) {
-  const subCmd = args.shift()
+const UNKNOWN_CLIENT_ERROR = new DynamicCommandExceptionType(string => new TextMessage(['Unknown client: ', string]))
 
-  switch (subCmd) {
-    case 'create': {
-        const options = { host: bot.host, port: bot.port, ...JSON.parse(args.join(' ').replace(sectionRegex, '')) }
+module.exports = {
+  clients: [],
 
-        const client = mc.createClient(options)
-        const idx = clients.length
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('client')
+        .then(
+          literal('create')
+            .then(
+              argument('options', json())
+                .executes(this.createCommand.bind(this))
+            )
+        )
+        .then(
+          literal('write')
+            .then(
+              argument('client', string())
+                .then(
+                  argument('name', string())
+                    .then(
+                      argument('data', json())
+                        .executes(this.writeCommand.bind(this))
+                    )
+                )
+            )
+        )
+        .then(
+          literal('end')
+            .then(
+              argument('client', string())
+                .executes(this.endCommand.bind(this))
+            )
+        )
+        .then(
+          literal('list')
+            .executes(this.listCommand.bind(this))
+        )
+    )
 
-        client.once('login', () => bot.core.run('minecraft:tellraw @a ' + JSON.stringify([{ text: client.username, color: bot.colors.primary }, ' logged in'])))
+    node.description = 'Creates and manages this.clients using minecraft-protocol'
+    node.permissionLevel = 0
+  },
 
-        client.on('end', () => {
-          clients.splice(idx, 1)
-          bot.core.run('minecraft:tellraw @a ' + JSON.stringify([{ text: client.username, color: bot.colors.primary }, ' ended']))
-        })
+  createCommand (context) {
+    const source = context.source
+    const bot = source.bot
 
-        client.on('error', (err) => bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ text: util.inspect(err).replace(/\n.*/g, ''), color: bot.colors.error })))
+    const options = { host: bot.host, port: bot.port, ...context.getArgument('options') }
 
-        clients.push(client)
-      }
-      break
-    case 'end': {
-        const stridx = args.join(' ').replace(sectionRegex, '')
-        let idx = Number(stridx)
-        if (!Number.isInteger(idx)) clients.forEach((client, cidx) => { if (client.username === stridx) idx = cidx })
-        if (!Number.isInteger(idx)) throw new Error('Unknown client: ' + stridx)
+    const client = mc.createClient(options)
+    const idx = this.clients.length
 
-        clients[idx].end()
-        clients.splice(idx, 1)
-      }
-      break
-    case 'write': {
-        const stridx = args.shift().replace(sectionRegex, '')
-        let idx = Number(stridx)
-        if (!Number.isInteger(idx)) clients.forEach((client, cidx) => { if (client.username === stridx) idx = cidx })
-        if (!Number.isInteger(idx)) throw new Error('Unknown client: ' + stridx)
+    client.once('login', () => source.sendFeedback([{ text: client.username, ...bot.styles.primary }, ' logged in']), false)
 
-        const name = args.shift()
-        const data = JSON.parse(args.join(' ').replace(sectionRegex, ''))
+    client.on('end', () => {
+      this.clients.splice(idx, 1)
+      source.sendFeedback([{ text: client.username, ...bot.styles.primary }, ' ended'], false)
+    })
 
-        clients[idx].write(name, data)
-      }
-      break
-    case 'list':
-      bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ text: 'Clients: ' + clients.map(client => client.username).join('\u00a7r, '), color: bot.colors.primary }))
-      break
-    default:
-      throw new Error('Invalid or missing argument')
+    client.on('error', (err) => bot.tellraw({ text: err.toString(), ...bot.styles.error }, '@a'))
+
+    this.clients.push(client)
+  },
+
+  writeCommand (context) {
+    const idx = this.findClientIdxByString(context.getArgument('client'))
+
+    const name = context.getArgument('name')
+    const data = context.getArgument('data')
+
+    this.clients[idx].write(name, data)
+  },
+
+  endCommand (context) {
+    const source = context.source
+    const idx = this.findClientIdxByString(context.getArgument('client'))
+
+    this.clients[idx].end()
+    this.clients.splice(idx, 1)
+  },
+
+  listCommand (context) {
+    const source = context.source
+    const bot = source.bot
+
+    const list = []
+    for (let i = 0; i < this.clients.length; i++) {
+      const client = this.clients[i]
+      if (i !== 0) list.push(', ')
+      list.push(client.username)
+    }
+
+    source.sendFeedback([{ text: 'Clients: ', ...bot.styles.primary }, list], false)
+  },
+
+  findClientIdxByString (string) {
+    let idx = Number(string)
+    if (!this.clients[idx]) this.clients.forEach((client, cidx) => { if (client.username === string) idx = cidx })
+    if (!this.clients[idx]) throw UNKNOWN_CLIENT_ERROR.create(string)
+
+    return idx
   }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

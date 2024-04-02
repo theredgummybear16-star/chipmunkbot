@@ -1,13 +1,14 @@
-const { exceptions: { SimpleCommandExceptionType }, LiteralMessage } = require('brigadier-commands')
+const { SimpleCommandExceptionType, LiteralMessage } = require('brigadier-commands')
 
 const COMMAND_MUST_BE_EXECUTED_BY_A_PLAYER_EXCEPTION = new SimpleCommandExceptionType(new LiteralMessage('Command must be executed by a player')) // TODO: Translations
 
 class CommandSource {
-  constructor ({ bot, player = null, permissionLevel = 0, sendFeedback = () => {} } = {}) {
+  constructor ({ bot, player = null, permissionLevel = 0, sendFeedback = () => {}, displayName = { text: '' } } = {}) {
     this.bot = bot
     this.player = player
     this.permissionLevel = permissionLevel
     this.sendFeedback = sendFeedback
+    this.displayName = displayName
   }
 
   sendError (error) {

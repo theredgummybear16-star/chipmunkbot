@@ -1,19 +1,33 @@
-const name = 'clearchat'
-const description = 'Clears the chat'
-const usages = ['[selector]']
-const aliases = ['clearchat', 'cc']
-const enabled = true
+const { literal, argument, greedyString } = require('brigadier-commands')
 
-const permLevel = 0
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('clearchat')
+        .executes(this.clearChatCommand.bind(this))
+        .then(
+          argument('targets', greedyString())
+            .executes(this.targettedclearChatCommand.bind(this))
+        )
+    )
 
-function execute (bot, cmd, player, args, handler) {
-  const text = []
-  while (text.length < 100) {
-    text.push('\n')
+    dispatcher.register(literal('cc').executes(this.clearChatCommand.bind(this)).redirect(node))
+
+    node.description = 'Clears the chat of everyone or a specific player'
+    node.permissionLevel = 0
+  },
+
+  clearChatCommand (context) {
+    const bot = context.source.bot
+    this.sendclearChatCommandMessage(bot, '@a')
+  },
+
+  targettedclearChatCommand (context) {
+    const bot = context.source.bot
+    this.sendclearChatCommandMessage(bot, context.getArgument('targets'))
+  },
+
+  sendclearChatCommandMessage (bot, targets) {
+    bot.tellraw({ text: '\n'.repeat(100) + 'The chat has been cleared', color: 'dark_green' }, targets)
   }
-  text.push({ text: 'The chat has been cleared', color: 'dark_green' })
-
-  bot.core.run(`/minecraft:tellraw ${args.join(' ') || '@a'} ${JSON.stringify(text)}`)
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

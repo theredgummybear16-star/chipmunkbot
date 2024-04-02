@@ -1,17 +1,24 @@
-const name = 'myuser'
-const description = 'Shows your username'
-const usages = []
-const aliases = ['myuser']
-const enabled = true
+const { literal } = require('brigadier-commands')
 
-const permLevel = 0
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('myuser')
+        .executes(this.myUserCommand)
+    )
 
-function execute (bot, cmd, player, args, handler) {
-  bot.core.run(`/tellraw @a ${JSON.stringify([
-    { text: 'Your username is: ', color: bot.colors.primary },
-    { text: player.name, color: bot.colors.secondary },
-    '.'
-  ])}`)
+    node.description = 'Sends the username of the sender of the command'
+    node.permissionLevel = 0
+  },
+
+  myUserCommand (context) {
+    const source = context.source
+    const bot = source.bot
+    const player = source.getPlayerOrThrow()
+
+    source.sendFeedback([
+      { text: 'Your username is: ', ...bot.styles.primary },
+      { text: player.username, ...bot.styles.secondary }
+    ], false)
+  }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

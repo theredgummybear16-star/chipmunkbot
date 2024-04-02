@@ -1,95 +1,96 @@
-const name = 'music'
-const description = 'Plays music'
-const usages = [
-  'play <song>',
-  'list',
-  'skip',
-  'stop'
-]
-const aliases = ['music']
-const enabled = true
-
-const permLevel = 0
-
+const { literal, argument, DynamicCommandExceptionType } = require('brigadier-commands')
+const { location, path, isUrl } = require('../util/command/argument/location')
+const TextMessage = require('../util/command/text_message')
 const fs = require('fs')
-const path = require('path')
-const https = require('https')
 
-function execute (bot, cmd, player, args, handler) {
-  const subCmd = args.shift()
+const SONG_DIRECTORY = 'songs'
+const FILE_DOES_NOT_EXIST_ERROR = new DynamicCommandExceptionType(filename => new TextMessage(['File ', filename, ' does not exist']))
 
-  let filepath, file, files, primary, msg, split
-  switch (subCmd) {
-    case 'play':
-      filepath = args.join(' ').replace(/\xa7.?/g, '')
-      /*
-      if (/https?:\/\//.test(filepath)) {
-        https.get(filepath, (res) => {
-          // Open file in local filesystem
-          tmpobj = tmp.fileSync()
-          file = fs.createWriteStream(tmpobj.name)
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('music')
+        .then(
+          literal('play')
+            .then(
+              argument('location', location(SONG_DIRECTORY))
+                .executes(this.playCommand)
+            )
+        )
+        .then(
+          literal('skip')
+            .executes(this.skipCommand)
+        )
+        .then(
+          literal('stop')
+            .executes(this.stopCommand)
+        )
+        .then(
+          literal('loop')
+            .executes(this.loopCommand)
+        )
+        .then(
+          literal('list')
+            .executes(this.listCommand.bind(this))
+            .then(
+              argument('location', path(SONG_DIRECTORY))
+                .executes(this.locationListCommand.bind(this))
+            )
+        )
+    )
 
-          // Write data into local file
-          res.pipe(file)
+    node.description = 'Plays songs using note block sounds'
+    node.permissionLevel = 0
+  },
 
-          // Close the file
-          file.on('finish', () => {
-            file.close()
-            bot.music.queue.push(tmpobj.name)
-          })
-        })// .on("error", (err) => {
-        // console.log("Error: ", err.message);
-        // });
-        return
-      }
-      */
-      filepath = path.join('music', filepath)
-      // if (!filepath.endsWith('.mid')) { filepath += '.mid' }
+  playCommand (context) {
+    const source = context.source
+    const bot = source.bot
 
-      split = filepath.split('/')
-      if (split[0] !== 'music') { throw new Error('geese') }
+    const filepath = context.getArgument('location')
 
-      if (!fs.existsSync(filepath)) { throw new Error('Invalid song name.') }
+    if (!isUrl(filepath) && !fs.existsSync(filepath)) throw FILE_DOES_NOT_EXIST_ERROR.create(filepath)
 
-      if (!bot.music.playing) {
-        bot.music.play(filepath)
-      } else {
-        bot.music.queue.push(filepath)
-        bot.core.run('minecraft:tellraw @a ' + JSON.stringify([
-          { text: 'Added ', color: bot.colors.primary },
-          { text: filepath.replace(/.+\//g, ''), color: bot.colors.secondary },
-          ' to the music queue.'
-        ]))
-      }
-      break
-    case 'list':
-      files = fs.readdirSync('./music')
-      // files.filter((file) => file.endsWith('.mid'))
+    bot.music.queue.push(filepath)
+    source.sendFeedback([
+      { text: 'Added ', ...bot.styles.primary },
+      { text: filepath.replace(/.+\//g, ''), ...bot.styles.secondary },
+      ' to the music queue.'
+    ], false)
+  },
 
-      primary = false
-      msg = [{ text: 'Songs - ', color: 'gray' }]
-      files.forEach((file) => {
-        msg.push({
-          text: `${file} `,
-          color: (((primary = !primary)) ? bot.colors.primary : bot.colors.secondary),
-          clickEvent: { action: 'run_command', value: `${bot.prefix}${name} play ${file}` },
-          hoverEvent: { action: 'show_text', value: 'Click to play the song' }
-        })
-      })
-      bot.core.run(`/tellraw @a ${JSON.stringify(msg)}`)
-      break
-    case 'skip':
-      bot.music.skip()
-      break
-    case 'stop':
-      bot.music.stop()
-      break
-    case 'loop':
-      bot.music.looping = !bot.music.looping
-      break
-    default:
-      throw new Error('Invalid or missing argument.')
+  skipCommand (context) {
+    const bot = context.bot
+    bot.music.skip()
+  },
+
+  stopCommand (context) {
+    const bot = context.bot
+    bot.music.stop()
+  },
+
+  loopCommand (context) {
+    const bot = context.bot
+    bot.music.looping = !bot.music.looping
+  },
+
+  listCommand (context) {
+    this.listSongs(context, SONG_DIRECTORY)
+  },
+
+  locationListCommand (context) {
+    this.listSongs(context, context.getArgument('location'))
+  },
+
+  async listSongs (context, path) {
+    const source = context.source
+    const bot = source.bot
+
+    try {
+      const list = await bot.listFiles(path)
+      source.sendFeedback(['', { text: 'Songs - ', ...bot.styles.primary }, ...list], false)
+    } catch (error) {
+      source.sendError(error.toString())
+    }
   }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

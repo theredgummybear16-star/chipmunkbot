@@ -1,42 +1,73 @@
-const name = 'urban'
-const description = 'Shows word definitions from the Urban Dictionary'
-const usages = ['<word...>']
-const aliases = ['urban']
-const enabled = true
-
-const permLevel = 0
-
+const { literal, argument, greedyString } = require('brigadier-commands')
 const ud = require('urban-dictionary')
 
-function execute (bot, cmd, player, args, handler) {
-  // Callback
-  ud.define(args.join(' ').replace(/§./, ''), (error, results) => {
-    if (error) {
-      bot.core.run(`/tellraw @a ${JSON.stringify([
-        { text: error.message, color: bot.colors.error }
-      ])}`)
-      return
-    }
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('urban')
+        .then(
+          argument('word', greedyString())
+            .executes(this.urbanCommand.bind(this))
+        )
+    )
+
+    node.description = 'Shows word definitions from the Urban Dictionary'
+    node.permissionLevel = 0
+  },
+
+  async urbanCommand (context) {
+    const source = context.source
+
+    const definitions = await ud.define(context.getArgument('word'))
+      .catch(error => source.sendError(error.toString()))
+    if (!definitions) return
 
     const msg = [{ text: '', color: 'gray' }]
-    results.forEach((result) => {
-      msg.push({ text: '[', color: 'dark_gray' })
-      msg.push({ text: 'Urban', color: 'red' })
-      msg.push({ text: '] ', color: 'dark_gray' })
-      msg.push({ text: `${result.word} `, bold: true })
-      const a = result.definition.replace(/\r\n?/g, '\n').split(/\[|\]/)
-      for (let i = 0; i < a.length; i += 2) {
-        msg.push({ text: a[i] })
-        if (a[i + 1] != null) {
-          msg.push(
-            { text: a[i + 1], underlined: true, clickEvent: { action: 'suggest_command', value: `${bot.prefix}${name} ${a[i + 1]}` } }
-          )
-        }
-      }
-      msg[msg.length - 1].text += '\n'
-    })
-    bot.core.run(`minecraft:tellraw @a ${JSON.stringify(msg)}`)
-  })
-}
+    for (const definition of definitions) {
+      msg.push(
+        { text: '[', color: 'dark_gray' },
+        { text: 'Urban', color: 'red' },
+        { text: '] ', color: 'dark_gray' },
+        { text: `${definition.word} `, bold: true },
+        ...this.parseDefinitionText(definition.definition, source),
+        '\n'
+      )
+    }
 
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }
+    msg.pop()
+    source.sendFeedback(msg, false)
+  },
+
+  parseDefinitionText (text, source) {
+    const prefix = source.bot.prefix
+    const texts = []
+    let string = ''
+
+    for (let i = 0; i < text.length; i++) {
+      let c = text[i]
+
+      if (c === '[') {
+        if (string) texts.push(string)
+        string = ''
+        let subword = ''
+        i++
+        for (; i < text.length; i++) {
+          c = text[i]
+          if (c === ']') {
+            if (subword) texts.push({ text: subword, underlined: true, clickEvent: { action: 'suggest_command', value: prefix + 'urban ' + subword } })
+            subword = ''
+            break
+          }
+          else subword += c
+        }
+        if (subword) texts.push({ text: subword, underlined: true, clickEvent: { action: 'suggest_command', value: prefix + 'urban ' + subword } })
+        continue
+      }
+
+      string += c
+    }
+
+    if (string) texts.push(string)
+    return texts
+  }
+}

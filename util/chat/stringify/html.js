@@ -51,7 +51,7 @@ function htmlStringify (text, { lang = {} } = {}) {
 
   if (text.color) {
     const rgb = text.color[0] === '#' ? parseInt(text.color.substring(1), 16) : colormap[text.color]
-    if (rgb) string = `<font color="${rgb.toString(16).padStart(6, '0')}">${string}</font>`
+    if (rgb) string = `<font color="#${rgb.toString(16).padStart(6, '0')}">${string}</font>`
   }
 
   // formatting
@@ -80,7 +80,7 @@ function preprocessText (input) {
       const hex = colorcodemap[code]
       if (hex) {
         string += closing
-        string += `<font color="${hex}">`
+        string += `<font color="${hex.toString(16).padStart(6, '0')}">`
         closing = '</font>'
         continue
       }

@@ -1,24 +1,31 @@
-const name = 'rainbowify'
-const description = 'Makes text rainbow'
-const usages = ['<message...>']
-const aliases = ['rainbowify']
-const enabled = true
-
-const permLevel = 0
-
+const { literal, argument, greedyString } = require('brigadier-commands')
 const colorsys = require('colorsys')
 
-function execute (bot, cmd, player, args, handler) {
-  const message = args.join(' ')
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('rainbowify')
+        .then(
+          argument('message', greedyString())
+            .executes(this.rainbowifyCommand)
+        )
+    )
 
-  const result = []
-  let hue = 0
-  message.split('').forEach((char) => {
-    result.push({ text: char, color: colorsys.hsv2Hex(hue, 100, 100) })
-    hue += 355 / Math.max(message.length, 20)
-  })
+    node.description = 'Makes text rainbow'
+    node.permissionLevel = 0
+  },
 
-  bot.core.run(`/tellraw @a ${JSON.stringify(result)}`)
+  rainbowifyCommand (context) {
+    const source = context.source
+    const message = context.getArgument('message')
+
+    const result = []
+    let hue = 0
+    message.split('').forEach((char) => {
+      result.push({ text: char, color: colorsys.hsv2Hex(hue, 100, 100) })
+      hue += 355 / Math.max(message.length, 20)
+    })
+
+    source.sendFeedback(result, false)
+  }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

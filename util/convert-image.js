@@ -6,7 +6,7 @@ const colorsys = require('colorsys')
 
 async function convertImage (src, callback) {
   const img = await canvas.loadImage(src).catch(callback)
-  if (!(img ?? false)) return
+  if (!img) return
   ctx.drawImage(img, 0, 0, cnv.width, cnv.height)
   const rgba = ctx.getImageData(0, 0, cnv.width, cnv.height).data
   const lines = []

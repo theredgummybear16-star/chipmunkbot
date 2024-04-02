@@ -1,50 +1,84 @@
-const name = 'mail'
-const description = 'Shows mail.'
-const usages = ['send <username> <message>', 'list', 'clear']
-const aliases = ['mail']
-const enabled = true
+const { literal, argument, string, greedyString } = require('brigadier-commands')
+const { createUuidSelector } = require('../util/command/utility')
 
-const permLevel = 0
+module.exports = {
+  register (dispatcher) {
+    const listNode = literal('list').executes(this.listCommand).build()  
 
-const nbt = require('prismarine-nbt')
-const SNBT = require('../util/snbt.js')
-const toNBTUUID = require('../util/uuid-to-nbt-uuid.js')
+    const node = dispatcher.register(
+      literal('mail')
+        .then(
+          literal('send')
+            .then(
+              argument('username', string())
+                .then(
+                  argument('message', greedyString())
+                    .executes(this.sendCommand)
+                )
+            )
+        )
+        .then(
+          listNode
+        )
+        .then(
+          literal('read')
+            .executes(this.listCommand)
+            .redirect(listNode)
+        )
+        .then(
+          literal('clear')
+            .executes(this.clearCommand)
+        )
+    )
 
-function execute (bot, cmd, player, args, handler) {
-  const subCmd = args.shift()
+    node.description = 'Sends and receives mail from players'
+    node.permissionLevel = 0
+  },
 
-  let u, message, messages, msg
-  switch (subCmd) {
-    case 'send':
-      u = args.shift()
-      message = args.join(' ')
-      bot.sendMail(player.name, u, message)
-      bot.core.run(`minecraft:tellraw @a[nbt=${SNBT.stringify(nbt.comp({ UUID: toNBTUUID(player.UUID) }))}] ${JSON.stringify([
-        { text: 'Sent ', color: bot.colors.primary },
-        { text: message, color: bot.colors.secondary },
-        ' to ',
-        { text: u, color: bot.colors.secondary },
-        '.'
-      ])}`)
-      break
-    case 'list':
-      messages = bot.mail[player.name]
-      if (!messages || messages.length < 1) return bot.core.run(`minecraft:tellraw @a[nbt=${SNBT.stringify(nbt.comp({ UUID: toNBTUUID(player.UUID) }))}] ${JSON.stringify({ text: 'You have no mail', color: bot.colors.primary })}`)
-      msg = [{ text: 'Mail:\n', color: bot.colors.primary }]
-      messages.forEach((message) => {
-        msg.push(`${message.sender} (from ${message.host}): `)
-        msg.push({ text: `${message.message}\n`, color: bot.colors.secondary })
-      })
-      msg[msg.length - 1].text = msg[msg.length - 1].text.slice(0, -1)
+  sendCommand (context) {
+    const source = context.source
+    const bot = source.bot
+    const player = source.getPlayerOrThrow()
 
-      bot.core.run(`minecraft:tellraw @a[nbt=${SNBT.stringify(nbt.comp({ UUID: toNBTUUID(player.UUID) }))}] ${JSON.stringify(msg)}`)
-      break
-    case 'clear':
-      bot.mail[player.name] = []
-      bot.core.run(`minecraft:tellraw @a[nbt=${SNBT.stringify(nbt.comp({ UUID: toNBTUUID(player.UUID) }))}] ${JSON.stringify([
-        { text: 'Your mail has been cleared.', color: bot.colors.primary }
-      ])}`)
+    const username = context.getArgument('username')
+    const message = context.getArgument('message')
+
+    bot.sendMail(player.username, username, message)
+    bot.tellraw([
+      { text: 'Sent ', ...bot.styles.primary },
+      { text: message, ...bot.styles.secondary },
+      ' to ',
+      { text: username, ...bot.styles.secondary }
+    ], createUuidSelector(player.uuid))
+  },
+
+  listCommand (context) {
+    const source = context.source
+    const bot = source.bot
+    const player = source.getPlayerOrThrow()
+
+    const messages = bot.mail[player.username]
+    if (!messages || messages.length < 1) {
+      bot.tellraw({ text: 'You have no mail', ...bot.styles.primary }, createUuidSelector(player.uuid))
+      return
+    }
+
+    const msg = [{ text: 'Mail:\n', ...bot.styles.primary }]
+    messages.forEach((message) => {
+      msg.push(`${message.sender} (from ${message.host}): `)
+      msg.push({ text: `${message.message}\n`, ...bot.styles.secondary })
+    })
+    msg[msg.length - 1].text = msg[msg.length - 1].text.slice(0, -1)
+
+    bot.tellraw(msg, createUuidSelector(player.uuid))
+  },
+
+  clearCommand (context) {
+    const source = context.source
+    const bot = source.bot
+    const player = source.getPlayerOrThrow()
+
+    delete bot.mail[player.username]
+    bot.tellraw({ text: 'Your mail has been cleared', ...bot.styles.primary }, createUuidSelector(player.uuid))
   }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

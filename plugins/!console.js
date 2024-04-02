@@ -26,8 +26,8 @@ function inject (bot) {
   }
   function _log (prefix, stdout, data) {
     // format it
-    const _prefix = `[${formatDate()} ${prefix}\u00a7r] `
-    const stringifyOptions = { lang: bot.registry.language }
+    const _prefix = `[${formatDate()} ${prefix}\u00a7r] [${bot.host}] `
+    const stringifyOptions = { lang: bot.registry?.language ?? {} }
 
     const formattedData = _prefix + colorCodeStringify(data, stringifyOptions) + '\n'
     const ansi = ansiStringify(_prefix, stringifyOptions) + ansiStringify(data, stringifyOptions) + '\x1b[0m\n'
@@ -39,7 +39,7 @@ function inject (bot) {
         if (err) console.error(err)
       })
     }
-bot.tellraw(formattedData, '_ChipMC_')
+
     // log to stdout
     stdout.write(ansi + '')
   }
@@ -61,7 +61,7 @@ bot.tellraw(formattedData, '_ChipMC_')
     function handleLine (line) {
       if (bot.host !== bot.console.host && bot.console.host !== 'all') return
       if (line.startsWith('.')) {
-        const source = new CommandSource({ bot, permissionLevel: Infinity, sendFeedback })
+        const source = new CommandSource({ bot, permissionLevel: Infinity, sendFeedback, displayName: 'console' })
         bot.commands.execute(line.substring(1), source)
       } else {
         bot.fancyMsg('test', '_ChipMC_', line)

@@ -27,8 +27,8 @@ function inject (bot) {
     if (seen[player.username].first == null) {
       seen[player.username].first = new Date()
       bot.core.run('minecraft:tellraw @a ' + JSON.stringify([
-        { text: 'Welcome ', color: bot.colors.primary },
-        { text: player.username, color: bot.colors.secondary },
+        { text: 'Welcome ', ...bot.styles.primary },
+        { text: player.username, ...bot.styles.secondary },
         ' to the server!'
       ]))
     }

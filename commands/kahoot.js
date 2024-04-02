@@ -1,26 +1,48 @@
-const name = 'kahoot'
-const description = 'kahoot client lol'
-const usages = ['join <pin> <username>', 'leave', 'answer <answer>']
-const aliases = ['kahoot']
-const enabled = true
+const { literal, argument, integer, greedyString } = require('brigadier-commands')
 
-const permLevel = 0
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('kahoot')
+        .then(
+          literal('join')
+            .then(
+              argument('pin', integer())
+                .then(
+                  argument('username', greedyString())
+                    .executes(this.joinCommand)
+                )
+            )
+        )
+       .then(
+          literal('leave')
+            .executes(this.leaveCommand)
+        )
+        .then(
+          literal('answer')
+            .then(
+              argument('answer', integer())
+                .executes(this.answerCommand)
+            )
+        )
+    )
 
-function execute (bot, cmd, player, args, handler) {
-  const subCmd = args.shift()
-  switch (subCmd) {
-    case 'join':
-      bot.kahoot.join(parseFloat(args.shift()), args.join(' '))
-      break
-    case 'leave':
-      bot.kahoot.leave()
-      break
-    case 'answer':
-      bot.kahoot.answer(parseFloat(args.join(' ')))
-      break
-    default:
-      throw new Error('Invalid or missing argument.')
+    node.description = 'kahoot client lol'
+    node.permissionLevel = 0
+  },
+
+  joinCommand (context) {
+    const bot = context.source.bot
+    bot.kahoot.join(context.getArgument('pin'), context.getArgument('username'))
+  },
+
+  leaveCommand (context) {
+    const bot = context.source.bot
+    bot.kahoot.leave()
+  },
+
+  answerCommand (context) {
+    const bot = context.source.bot
+    bot.kahoot.answer(context.getArgument('answer'))
   }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

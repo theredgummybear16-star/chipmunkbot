@@ -1,24 +1,36 @@
-const name = 'seen'
-const description = 'Shows when a player was first and last seen'
-const usages = []
-const aliases = ['seen']
-const enabled = true
+const { literal, argument, string, DynamicCommandExceptionType } = require('brigadier-commands')
+const TextMessage = require('../util/command/text_message')
+const NEVER_SEEN_ERROR = new DynamicCommandExceptionType(username => new TextMessage([username, ' was never seen']))
 
-const permLevel = 0
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('seen')
+        .then(
+          argument('username', string())
+            .executes(this.seenCommand)
+        )
+    )
 
-function execute (bot, cmd, player, args, handler) {
-  const username = args.join(' ')
-  if (bot.seen[username] != null) {
+    node.description = 'Shows when a player was first and last seen'
+    node.permissionLevel = 0
+  },
+
+  seenCommand (context) {
+    const source = context.source
+    const bot = source.bot
+
+    const username = context.getArgument('username')
+    if (bot.seen[username] == null) throw NEVER_SEEN_ERROR.create(username)
+
     const { first, last } = bot.seen[username]
-    bot.core.run('tellraw @a ' + JSON.stringify([
-      { text: '', color: bot.colors.primary },
-      { text: username, color: bot.colors.secondary },
+    source.sendFeedback([
+      { text: '', ...bot.styles.primary },
+      { text: username, ...bot.styles.secondary },
       ' was first seen on ',
-      { text: first, color: bot.colors.secondary },
+      { text: first, ...bot.styles.secondary },
       ' and last seen on ',
-      { text: last, color: bot.colors.secondary }
-    ]))
-  } else throw new Error(username + ' was never seen')
+      { text: last, ...bot.styles.secondary }
+    ], false)
+  }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

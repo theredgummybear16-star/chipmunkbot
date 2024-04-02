@@ -1,13 +1,21 @@
-const name = 'cb'
-const description = 'Runs a command in the command core'
-const usages = ['<command...>']
-const aliases = ['cb']
-const enabled = true
+const { literal, argument, greedyString } = require('brigadier-commands')
 
-const permLevel = 0
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('cb')
+        .then(
+          argument('command', greedyString())
+            .executes(this.runCommand)
+        )
+    )
 
-function execute (bot, cmd, player, args) {
-  bot.core.run(args.join(' '))
+    node.description = 'Runs a command in the command core'
+    node.permissionLevel = 0
+  },
+
+  runCommand (context) {
+    const bot = context.source.bot
+    bot.core.run(context.getArgument('command'))
+  }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

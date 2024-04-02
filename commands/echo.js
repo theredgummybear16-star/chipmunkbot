@@ -1,13 +1,21 @@
-const name = 'echo'
-const description = 'Echoes text'
-const usages = ['<message...>']
-const aliases = ['echo']
-const enabled = true
+const { literal, argument, greedyString } = require('brigadier-commands')
 
-const permLevel = 0
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('echo')
+        .then(
+          argument('message', greedyString())
+            .executes(this.echoCommand)
+        )
+    )
 
-function execute (bot, cmd, player, args, handler) {
-  bot.core.run(`essentials:sudo ${bot.uuid} c:${args.join(' ')}`)
+    node.description = 'Sends a message in chat as the bot'
+    node.permissionLevel = 0
+  },
+
+  echoCommand (context) {
+    const bot = context.source.bot
+    bot.core.run(`essentials:sudo ${bot.uuid} c:${context.getArgument('message')}`)
+  }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

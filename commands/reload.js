@@ -1,16 +1,21 @@
-const name = 'reload'
-const description = 'Attempts to reload all commands.'
-const usages = []
-const aliases = ['reload']
-const enabled = true
+const { literal } = require('brigadier-commands')
 
-const permLevel = 0
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('reload')
+        .executes(this.reloadCommand)
+    )
 
-function execute (bot, cmd, player, args, handler) {
-  bot.core.run(`minecraft:tellraw @a ${JSON.stringify([
-    { text: 'Reloading!', color: bot.colors.primary }
-  ])}`)
-  handler.reload()
+    node.description = 'Attempts to reload all commands'
+    node.permissionLevel = 0
+  },
+
+  reloadCommand (context) {
+    const source = context.source
+    const bot = source.bot
+
+    source.sendFeedback({ text: 'Reloading!', ...bot.styles.primary }, true)
+    bot.commands.reload()
+  }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

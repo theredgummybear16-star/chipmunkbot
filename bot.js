@@ -16,9 +16,9 @@ function createBot (options = {}) {
   options.prefix ??= '!'
   options.brand ??= 'vanilla' // found that mineflayer has this so i added it here lol
 
-  options.colors ??= {}
-  options.colors.primary ??= 'white'
-  options.colors.secondary ??= 'green'
+  options.styles ??= {}
+  options.styles.primary ??= { color: 'white' }
+  options.styles.secondary ??= { color: 'green' }
 
   options.autoReconnect ??= false
   options.randomizeUsername ??= false
@@ -48,7 +48,7 @@ function createBot (options = {}) {
 
   bot.prefix = options.prefix
   bot.brand = options.brand
-  bot.colors = options.colors
+  bot.styles = options.styles
   bot.autoReconnect = options.autoReconnect
   bot.randomizeUsername = options.randomizeUsername
   bot['online-mode'] = options['online-mode']

@@ -1,20 +1,34 @@
-const name = 'spawnmob'
-const description = 'but better'
-const usages = ['<amount> [entity]']
-const aliases = ['spawnmob']
-const enabled = true
+const { literal, argument, integer, string, greedyString } = require('brigadier-commands')
+const nbt = require('prismarine-nbt')
+const snbt = require('../util/snbt.js')
 
-const permLevel = 0
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('spawnmob')
+        .then(
+          argument('amount', integer())
+            .then(
+              argument('entity', string())
+                .executes(this.spawnMobCommand)
+            )
+        )
+    )
 
-function execute (bot, cmd, player, args, handler) {
-  const amount = parseInt(args.shift()) || 0
-  const entity = args.shift() ?? 'pig'
+    node.description = 'Summons multiple entities of a specific type'
+    node.permissionLevel = 0
+  },
 
-  const arr = []
-  while (arr.length < amount) {
-    arr.push(`{id:'${entity.replace(/'/g, '\\\'')}'}`)
+  spawnMobCommand (context) {
+    const source = context.source
+    const bot = source.bot
+    const player = source.getPlayerOrThrow()
+
+    const amount = context.getArgument('amount')
+    const entity = context.getArgument('entity')
+
+    const data = snbt.stringify(nbt.comp({ id: nbt.string(entity) }))
+    const passengers = Array(amount).fill(data)
+    bot.core.run(`execute at ${player.uuid} run setblock ~ ~-1 ~ command_block${snbt.stringify(nbt.comp({ auto: nbt.byte(1), Command: nbt.string(`summon area_effect_cloud ~ ~1 ~ {Passengers:[${passengers.join(',')}]}`) }))} destroy`)
   }
-  bot.exploits.execute(`at ${player.UUID} run summon area_effect_cloud ~ ~ ~ {Passengers:[${arr.join(',')}]}`)
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

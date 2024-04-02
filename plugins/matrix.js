@@ -14,7 +14,7 @@ function inject (bot, options) {
 
   const startTime = Date.now()
 
-  bot.on('chat_html', async html => {
+  bot.on('chat_html', html => {
     sendMessage(html)
   })
 
@@ -25,7 +25,7 @@ function inject (bot, options) {
       contents: 'Click to copy the invite link for the Matrix space to your clipboard!'
     },
     clickEvent: {
-      action: 'copy_to_clipboard', // * Minecraft, and Java's URL class in general, seem to hate `#`, so open_url does not work.
+      action: 'copy_to_clipboard', // * Minecraft, and Java's URI class in general, seem to hate `#`, so open_url does not work.
       value: bot.matrix.inviteUrl
     }
   }
@@ -36,22 +36,6 @@ function inject (bot, options) {
     const content = event.getContent()
     const permissionLevel = event.sender.powerLevelNorm
     let message = content.body
-
-    if (content.url) {
-      message = {
-        text: '[Attachment]',
-        color: bot.colors.primary,
-        clickEvent: {
-          action: 'open_url',
-          value: bot.matrix.client.mxcUrlToHttp(content.url)
-        }
-      }
-    } else if (message.startsWith(bot.matrix.commandPrefix)) {
-      const source = new CommandSource({ bot, permissionLevel, sendFeedback })
-      bot.commands.execute(message.substring(bot.matrix.commandPrefix.length), source)
-
-      return
-    }
 
     const senderText = {
       text: String(event.sender.rawDisplayName || event.sender.name || event.sender.userId),
@@ -64,6 +48,23 @@ function inject (bot, options) {
         value: String(event.sender.userId)
       }
     }
+
+    if (content.url) {
+      message = {
+        text: '[Attachment]',
+        ...bot.styles.primary,
+        clickEvent: {
+          action: 'open_url',
+          value: bot.matrix.client.mxcUrlToHttp(content.url)
+        }
+      }
+    } else if (message.startsWith(bot.matrix.commandPrefix)) {
+      const source = new CommandSource({ bot, permissionLevel, sendFeedback, displayName: senderText })
+      bot.commands.execute(message.substring(bot.matrix.commandPrefix.length), source)
+
+      return
+    }
+
     bot.fancyMsg(matrixPrefix, senderText, message)
   })
 

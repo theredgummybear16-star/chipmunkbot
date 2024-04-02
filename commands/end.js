@@ -1,13 +1,18 @@
-const name = 'end'
-const description = 'Ends the bot\'s client.'
-const usages = []
-const aliases = ['end']
-const enabled = true
+const { literal } = require('brigadier-commands')
 
-const permLevel = 0
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('end')
+        .executes(this.endCommand)
+    )
 
-function execute (bot, cmd, player, args, handler) {
-  bot.end()
+    node.description = "Ends the bot's connection to the server"
+    node.permissionLevel = 0
+  },
+
+  endCommand (context) {
+    const bot = context.source.bot
+    bot.end()
+  }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

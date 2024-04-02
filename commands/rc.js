@@ -1,13 +1,18 @@
-const name = 'rc'
-const description = 'Resets the bot\'s command core.'
-const usages = []
-const aliases = ['rc']
-const enabled = true
+const { literal } = require('brigadier-commands')
 
-const permLevel = 0
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('rc')
+        .executes(this.refillCoreCommand)
+    )
 
-function execute (bot, cmd, entity, args, handler) {
-  bot.core.reset()
+    node.description = "Refills the bot's command core"
+    node.permissionLevel = 0
+  },
+
+  refillCoreCommand (context) {
+    const bot = context.source.bot
+    bot.core.reset()
+  }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

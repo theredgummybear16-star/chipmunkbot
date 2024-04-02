@@ -1,49 +1,92 @@
-const name = 'cloop'
-const description = 'Loops commands'
-const usages = [
-  'add <command...>',
-  'remove <index>',
-  'list'
-]
-const aliases = ['cloop']
-const enabled = true
+const { literal, argument, integer, greedyString } = require('brigadier-commands')
 
-const permLevel = 1
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('cloop')
+        .requires(source => source.permissionLevel >= node.permissionLevel)
+        .then(
+          literal('add')
+            .then(
+              argument('interval', integer())
+                .then(
+                  argument('command', greedyString())
+                    .executes(this.addCommand)
+                )
+            )
+        )
+        .then(
+          literal('remove')
+            .then(
+              argument('index', integer())
+                .executes(this.removeCommand)
+            )
+        )
+        .then(
+          literal('list')
+            .executes(this.listCommand)
+        )
+        .then(
+          literal('clear')
+            .executes(this.clearCommand)
+        )
+    )
 
-function execute (bot, cmd, player, args, handler) {
-  const subCommand = args.shift()
+    node.description = 'Loops commands in the command core'
+    node.permissionLevel = 1
+  },
 
-  let interval, command, i, msg
-  switch (subCommand) {
-    case 'add':
-      interval = parseFloat(args.shift())
-      command = args.join(' ').replace(/u00a7.?/g, '')
-      bot.cloops.push({ command, interval })
+  addCommand (context) {
+    const source = context.source
+    const bot = source.bot
 
-      bot.core.run(`/tellraw @a ${JSON.stringify([
-        { text: 'Added command ', color: bot.colors.primary },
-        { text: command, color: bot.colors.secondary },
-        ' to cloops.'
-      ])}`)
-      break
-    case 'remove':
-      i = parseFloat(args.shift())
-      bot.cloops.splice(i, 1)
+    const interval = context.getArgument('interval')
+    const command = context.getArgument('command')
+    bot.cloops.push({ command, interval })
 
-      bot.core.run(`/tellraw @a ${JSON.stringify([
-        { text: 'Removed cloop ', color: bot.colors.primary },
-        { text: i, color: bot.colors.secondary },
-        '.'
-      ])}`)
-      break
-    case 'list':
-      msg = [{ text: 'Cloops: \n', color: bot.colors.primary }]
-      for (const i in bot.cloops) {
-        msg.push({ text: `${i}: ` })
-        msg.push({ text: `${bot.cloops[i].command}\n`, color: bot.colors.secondary })
-      }
-      bot.core.run(`/tellraw @a ${JSON.stringify(msg)}`)
+    source.sendFeedback([
+      { text: 'Looping command ', ...bot.styles.primary },
+      { text: command, ...bot.styles.secondary },
+      ' at interval ',
+      { text: String(interval), ...bot.styles.secondary }
+    ], false)
+  },
+
+  removeCommand (context) {
+    const source = context.source
+    const bot = source.bot
+
+    const idx = context.getArgument('index')
+    bot.cloops.splice(idx, 1)
+
+    source.sendFeedback([
+      { text: 'Removed cloop ', ...bot.styles.primary },
+      { text: String(idx), ...bot.styles.secondary }
+    ], false)
+  },
+
+  listCommand (context) {
+    const source = context.source
+    const bot = source.bot
+
+    const msg = [{ text: 'Cloops: \n', ...bot.styles.primary }]
+    for (let i = 0; i < bot.cloops.length; i++) {
+      if (i !== 0) msg.push('\n')
+      msg.push(
+        String(i),
+        ': ',
+        { text: String(bot.cloops[i].command), ...bot.styles.secondary }
+      )
+    }
+
+    source.sendFeedback(msg, false)
+  },
+
+  clearCommand (context) {
+    const source = context.source
+    const bot = source.bot
+
+    bot.cloops.splice(0, bot.cloops.length)
+    source.sendFeedback({ text: 'Cleared cloops', ...bot.styles.primary }, false)
   }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

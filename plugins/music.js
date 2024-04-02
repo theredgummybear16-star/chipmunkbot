@@ -27,9 +27,9 @@ function inject (bot) {
   setInterval(() => {
     if (!bot.music.playing) return
     const msg = [
-      { text: 'Now Playing', color: bot.colors.primary },
+      { text: 'Now Playing', ...bot.styles.primary },
       { text: ' | ', color: 'dark_gray' },
-      { text: bot.music.nowPlaying.name, color: bot.colors.secondary, bold: true },
+      { text: bot.music.nowPlaying.name, ...bot.styles.secondary, bold: true },
       { text: ' | ', color: 'dark_gray' },
       format(bot.music.nowPlaying.time),
       { text: ' / ', color: 'gray' },
@@ -40,7 +40,7 @@ function inject (bot) {
     ]
     if (bot.music.looping) {
       msg.push({ text: ' | ', color: 'dark_gray' })
-      msg.push({ text: 'Looping', color: bot.colors.secondary })
+      msg.push({ text: 'Looping', ...bot.styles.secondary })
     }
     bot.core.run('/title @a actionbar ' + JSON.stringify(msg))
   }, 500)
@@ -72,14 +72,14 @@ function inject (bot) {
       song.time = 0
       bot.music.nowPlaying = song
     } catch (err) {
-      bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ text: err.message, color: bot.colors.error }))
+      bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ text: err.message, ...bot.styles.error }))
       return
     }
 
     // play the music lol
     bot.core.run(`/tellraw @a ${JSON.stringify([
-      { text: 'Now playing ', color: bot.colors.primary },
-      { text: song.name, color: bot.colors.secondary },
+      { text: 'Now playing ', ...bot.styles.primary },
+      { text: song.name, ...bot.styles.secondary },
       '.'
     ])}`)
     bot.music.playing = true

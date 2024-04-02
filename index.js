@@ -6,11 +6,12 @@ const moment = require('moment')
 const json5 = require('json5')
 const matrix = require('matrix-js-sdk')
 
-if (!fs.existsSync('config.json5')) {
-  fs.copyFileSync(path.join(__dirname, 'default.json5'), 'config.json5')
+const configPath = process.argv[2] ?? 'config.json5'
+if (!fs.existsSync(configPath)) {
+  fs.copyFileSync(path.join(__dirname, 'default.json5'), configPath)
   console.info('No config file was found, so a default one was created.')
 }
-const config = json5.parse(fs.readFileSync('config.json5', 'utf-8'))
+const config = json5.parse(fs.readFileSync(configPath, 'utf-8'))
 
 const logdir = 'logs'
 if (!fs.existsSync(logdir)) fs.mkdirSync(logdir)
@@ -40,15 +41,17 @@ for (const key in config.matrixClients) {
   client.startClient()
 }
 
+const bots = []
 for (const options of config.bots) {
   const mergedOptions = { ...(config.all ?? {}), ...options }
   if (mergedOptions.matrix && typeof mergedOptions.matrix.client !== 'object') mergedOptions.matrix.client = matrixClients[mergedOptions.matrix.client]
 
   const bot = createBot(mergedOptions)
+  bots.push(bot)
+  bot.bots = bots
 
   bot.on('error', console.error)
 
   bot.console.filepath = logfile
   bot.console.setRl(rl)
-  bot.commands.loadFromDir('commands')
 }

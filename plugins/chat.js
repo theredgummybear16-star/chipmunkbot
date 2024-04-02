@@ -61,13 +61,18 @@ function inject (bot) {
   bot.on('packet.player_chat', (packet) => {
     const plain = packet.plainMessage
     const unsigned = parseNbtText(packet.unsignedChatContent)
-    const sender = bot.players.find(player => player.uuid === packet.senderUuid)
+    let sender = bot.players.find(player => player.uuid === packet.senderUuid)
     const type = bot.registry?.chatFormattingById[packet.type]
+
+    if (!sender) {
+      bot.console.warn(`Unable to find player_chat sender in player list (uuid: ${packet.senderUuid})`)
+      sender = undefined
+    }
 
     bot.emit('player_chat', { plain, unsigned, sender, type: type.name })
     bot.emit('chat', unsigned)
 
-    tryParsingMessage(unsigned, { senderUuid: sender.uuid, players: bot.players, lang: bot.registry.language, plain })
+    tryParsingMessage(unsigned, { senderUuid: sender?.uuid, players: bot.players, lang: bot.registry.language, plain })
   })
 
   bot.on('packet.system_chat', (packet) => {

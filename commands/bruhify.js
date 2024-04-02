@@ -1,42 +1,51 @@
-const name = 'bruhify'
-const description = 'recyclebot'
-const usages = ['<text>']
-const aliases = ['bruhify']
-const enabled = true
-
-const permLevel = 0
-
-let isBruhifying = false
+const { literal, argument, greedyString } = require('brigadier-commands')
 const colorsys = require('colorsys')
 
-function execute (bot, cmd, player, args, handler) {
-  if (isBruhifying) throw new Error('The bot is already bruhifying text!')
-  isBruhifying = true
+module.exports = {
+  isBruhifying: false,
 
-  const message = args.join(' ')
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('bruhify')
+        .then(
+          argument('message', greedyString())
+            .executes(this.bruhifyCommand.bind(this))
+        )
+    )
 
-  const lines = []
-  let j = 0
-  for (let i = 0; i < message.length; i++) {
-    const result = []
-    let hue = j
-    message.split('').forEach((char) => {
-      result.push({ text: char, color: colorsys.hsv2Hex(hue, 100, 100) })
-      hue += 355 / Math.max(message.length, 20)
-    })
+    node.description = 'recyclebot'
+    node.permissionLevel = 0
+  },
 
-    lines.push(JSON.stringify([{ text: '▚ ', color: 'light_purple' }].concat(result, [' ▚'])))
-    j += 355 / Math.max(message.length, 20)
-  }
+  bruhifyCommand (context) {
+    if (this.isBruhifying) throw new Error('The bot is already bruhifying text!')
+    this.isBruhifying = true
 
-  let k = 0
-  const interval = setInterval(() => {
-    bot.core.run(`minecraft:tellraw @a ${lines[k]}`)
-    if (++k > lines.length) {
-      clearInterval(interval)
-      isBruhifying = false
+    const source = context.source
+    const bot = source.bot
+    const message = context.getArgument('message')
+
+    const lines = []
+    let j = 0
+    for (let i = 0; i < message.length; i++) {
+      const result = []
+      let hue = j
+      message.split('').forEach((char) => {
+        result.push({ text: char, color: colorsys.hsv2Hex(hue, 100, 100) })
+        hue += 355 / Math.max(message.length, 20)
+      })
+
+      lines.push([{ text: '▚ ', color: 'light_purple' }].concat(result, [' ▚']))
+      j += 355 / Math.max(message.length, 20)
     }
-  }, 50)
-}
 
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }
+    let k = 0
+    const interval = setInterval(() => {
+      source.sendFeedback(lines[k], false)
+      if (++k >= lines.length) {
+        clearInterval(interval)
+        this.isBruhifying = false
+      }
+    }, 50)
+  }
+}

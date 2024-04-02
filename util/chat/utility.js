@@ -4,14 +4,23 @@ const formatNames = Object.fromEntries(formatting.map(format => [format.name, tr
 const baseColors = colors.map(color => intToRgb(color.rgb))
 
 function parseJsonText (json) {
-  return JSON.parse(json)
+  try {
+    return JSON.parse(json)
+  } catch {
+    return { text: '' }
+  }
 }
 
 function parseNbtText (data) {
-  if (typeof data.value !== 'object') return data.value
-  if (Array.isArray(data.value)) return [...data.value]
-  if (data.type === 'list') return data.value.value.map(value => parseNbtText({ value }))
-  return Object.fromEntries(Object.entries(data.value).map(([key, value]) => ([key === '' ? 'text' : key, parseNbtText(value)])))
+  try {
+    if (data.type === 'byte') return !!data.value
+    if (typeof data.value !== 'object') return data.value
+    if (Array.isArray(data.value)) return [...data.value]
+    if (data.type === 'list') return data.value.value.map(value => parseNbtText({ type: data.value.type, value }))
+    return Object.fromEntries(Object.entries(data.value).map(([key, value]) => ([key === '' ? 'text' : key, parseNbtText(value)])))
+  } catch {
+    return { text: '' }
+  }
 }
 
 function normalize (text) {

@@ -1,15 +1,21 @@
-const name = 'validate'
-const description = 'Tests trusted code validation.'
-const usage = '{prefix}validate'
-const aliases = ['validate']
-const enabled = true
+const { literal } = require('brigadier-commands')
 
-const permLevel = 1
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('validate')
+        .requires(source => source.permissionLevel >= 1)
+        .executes(this.validateCommand)
+    )
 
-function execute (bot, cmd, entity, args, handler) {
-  bot.core.run(`/tellraw @a ${JSON.stringify([
-    { text: 'Valid code.', color: bot.colors.primary }
-  ])}`)
+    node.description = 'Checks if a hash is valid'
+    node.permissionLevel = 1
+  },
+
+  validateCommand (context) {
+    const source = context.source
+    const bot = source.bot
+
+    source.sendFeedback({ text: 'Valid hash', ...bot.styles.primary }, false)
+  }
 }
-
-module.exports = { name, description, usage, aliases, enabled, execute, permLevel }

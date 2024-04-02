@@ -87,7 +87,7 @@ function inject (bot) {
     bot.core.run(`minecraft:setblock ${Math.floor(oldPos.x)} ${Math.floor(oldPos.y - 1)} ${Math.floor(oldPos.z)} minecraft:air replace mincecraft:command:block`) // Clean up after refills
     bot.core.reset()
   })
-  setInterval(() => bot.core.refill(), 60 * 1000)
+  setInterval(() => bot.core.reset(), 60 * 1000)
 }
 
 module.exports = inject

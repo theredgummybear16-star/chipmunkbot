@@ -1,14 +1,25 @@
-const name = 'netmsg'
-const description = 'Sends a message as each bot.'
-const usages = ['<message...>']
-const aliases = ['netmsg']
-const enabled = true
+const { literal, argument, greedyString } = require('brigadier-commands')
 
-const permLevel = 0
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('netmsg')
+        .then(
+          argument('message', greedyString())
+            .executes(this.netMsgCommand)
+        )
+    )
 
-function execute (bot, cmd, player, args, handler) {
-  const host = bot.host
-  bot.getBots().forEach((bot) => bot.fancyMsg(host, player.name, args.join(' ')))
+    node.description = 'Runs a command in the command core'
+    node.permissionLevel = 0
+  },
+
+  netMsgCommand (context) {
+    const source = context.source
+    const bot = source.bot
+    const message = context.getArgument('message')
+
+    const host = bot.host
+    bot.bots.forEach((bot) => bot.fancyMsg(host, source.displayName, message))
+  }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }

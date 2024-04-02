@@ -1,20 +1,33 @@
 const fs = require('fs')
 const path = require('path')
-const util = require('util')
-const { CommandDispatcher, builder: { LiteralArgumentBuilder: { literal }, RequiredArgumentBuilder: { argument } }, arguments: { StringArgumentType: { greedyString } }, exceptions: { CommandSyntaxException } } = require('brigadier-commands')
+const { CommandDispatcher, literal, argument, greedyString, CommandSyntaxException } = require('brigadier-commands')
 const CommandSource = require('../util/command/command_source')
 const TextMessage = require('../util/command/text_message')
 const colorCodeStringify = require('../util/chat/stringify/color_code')
 
+let commands
+
+function loadCommands () {
+  commands = []
+
+  fs.readdirSync('commands').forEach(filename => {
+    const filepath = path.resolve('commands', filename)
+    if (!filepath.endsWith('.js') || !fs.statSync(filepath).isFile()) return
+    try {
+      delete require.cache[require.resolve(filepath)]
+      commands.push(require(filepath))
+    } catch (error) {
+      console.error('Error loading command', filepath, ':', error)
+    }
+  })
+}
+loadCommands()
+
 function inject (bot) {
   bot.commands = {
-    dispatcher: new CommandDispatcher(),
-    add,
+    dispatcher: null,
     execute,
-    info,
-    isCommand,
-    loadFromDir,
-    isValid
+    reload,
   }
 
   bot.on('message', ({ sender, plain }) => {
@@ -23,75 +36,23 @@ function inject (bot) {
     function sendFeedback (message) {
       bot.tellraw(message, '@a')
     }
-    bot.commands.execute(plain.substring(bot.prefix.length), new CommandSource({ bot, player: sender, sendFeedback }))
-  })
 
-  function add (command) {
-    if (command.register) {
-      command.register(bot.commands.dispatcher)
-      return
-    }
-
-    if (isValid(command)) {
-      bot.console.warn(`Command '${command.aliases[0]}' is using the legacy command system!`)
-
-      const _execute = (c, args) => {
-        try {
-          const player = c.source.player
-          command.execute(bot, command.aliases[0], { UUID: player?.uuid, name: player?.username }, args)
-        } catch (error) {
-          bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ text: error.toString(), color: 'red' }))
+    const displayName = {
+      insertion: sender.username,
+      clickEvent: { action: 'suggest_command', value: `/tell ${sender.username} ` },
+      hoverEvent: {
+        action: 'show_entity',
+        contents: {
+          type: 'minecraft:player',
+          id: sender.uuid,
+          name: sender.username
         }
-      }
-
-      const requirement = source => source.permissionLevel >= command.permLevel
-
-      const node = bot.commands.dispatcher.register(
-        literal(command.aliases[0])
-          .executes(c => { _execute(c, []); return 0 })
-          .requires(requirement)
-          .then(
-            argument('args', greedyString())
-              .executes(c => { _execute(c, c.getArgument('args').split(' ')); return 0 })
-          )
-      )
-      for (let i = 1; i < command.aliases.length; i++) {
-        bot.commands.dispatcher.register(
-          literal(command.aliases[i])
-          .executes(context => { _execute([]); return 0 })
-          .requires(requirement)
-          .redirect(node)
-        )
-      }
-
-      // add metadata for help command
-      node.description = command.description
-      node.permissionLevel = command.permLevel
-
-      return
+      },
+      text: sender.username
     }
 
-    throw new Error('Invalid command', 'invalid_command')
-  }
-
-  function loadFromDir (dirpath) {
-    fs.readdirSync(dirpath).forEach(filename => {
-      const filepath = path.resolve(dirpath, filename)
-      if (!filepath.endsWith('js') || !fs.statSync(filepath).isFile()) return
-      try {
-        bot.commands.add(require(filepath))
-      } catch (error) {
-        bot.console.error('Error loading command ' + filepath + ': ' + util.inspect(error))
-      }
-    })
-  }
-
-  function info (command) {
-    const info = bot.commands.commands[command] ?? command
-    if (isValid(info)) { return info }
-  }
-
-  function isCommand (command) { return true }
+    bot.commands.execute(plain.substring(bot.prefix.length), new CommandSource({ bot, player: sender, sendFeedback, displayName }))
+  })
 
   function execute (command, source) {
     try {
@@ -134,18 +95,22 @@ function inject (bot) {
 
     return text
   }
-}
 
-function isValid (command) {
-  return command != null &&
-  typeof command.execute === 'function' &&
-  typeof command.name === 'string' &&
-  typeof command.description === 'string' &&
-  Array.isArray(command.usages) &&
-  Array.isArray(command.aliases) &&
-  typeof command.enabled === 'boolean' &&
-  command.aliases.length > 0 &&
-  typeof command.permLevel === 'number'
+  function reload (loadFiles = true) {
+    bot.commands.dispatcher = new CommandDispatcher()
+    if (loadFiles) loadCommands()
+
+    for (const command of commands) {
+      try {
+        command.register(bot.commands.dispatcher)
+      } catch (error) {
+        console.error('Unable to register command:', error)
+      }
+    }
+
+    bot.emit('commands_loaded')
+  }
+  reload(false)
 }
 
 module.exports = inject

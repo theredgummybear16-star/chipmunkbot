@@ -1,77 +1,78 @@
-const name = 'image'
-const description = 'Renders an image.'
-const usages = [
-  'render <name/url>',
-  'list'
-]
-const aliases = ['image']
-const enabled = true
-
-const permLevel = 0
-
+const { literal, argument, DynamicCommandExceptionType } = require('brigadier-commands')
+const { location, path, isUrl } = require('../util/command/argument/location')
+const TextMessage = require('../util/command/text_message')
 const fs = require('fs')
-const convertImage = require('../util/convert-image.js')
-const nbt = require('prismarine-nbt')
-const SNBT = require('../util/snbt.js')
 
-function execute (bot, cmd, player, args, handler) {
-  const subCmd = args.shift()
+const IMAGE_DIRECTORY = 'images'
+const FILE_DOES_NOT_EXIST_ERROR = new DynamicCommandExceptionType(filename => new TextMessage(['File ', filename, ' does not exist']))
 
-  let src, files, primary, msg
-  switch (subCmd) {
-    case 'render':
-      src = args.join(' ').replace(/§.?/g, '')
-      if (/https?:\/\//.test(src)) {
-        bot.core.run(`/minecraft:tellraw @a ${JSON.stringify([
-          { text: 'Attempting to convert image at ', color: bot.colors.primary },
-          { text: src, color: bot.colors.secondary },
-          '.'
-        ])}`)
-      } else {
-        src = `./images/${src}`
+module.exports = {
+  register (dispatcher) {
+    const node = dispatcher.register(
+      literal('image')
+        .then(
+          literal('render')
+            .then(
+              argument('location', location(IMAGE_DIRECTORY))
+                .executes(this.renderCommand)
+            )
+        )
+        .then(
+          literal('list')
+            .executes(this.listCommand.bind(this))
+            .then(
+              argument('location', path(IMAGE_DIRECTORY))
+                .executes(this.locationListCommand.bind(this))
+            )
+        )
+    )
 
-        if (!src.endsWith('.jpg')) { src += '.jpg' }
+    node.description = 'Renders images'
+    node.permissionLevel = 0
+  },
 
-        if (src.match(/\//g).length > 2) { throw new Error('Invalid image name.') }
+  renderCommand (context) {
+    const source = context.source
+    const bot = source.bot
 
-        if (!fs.existsSync(src)) { throw new Error('Invalid image name.') }
+    const src = context.getArgument('location')
 
-        bot.core.run(`/minecraft:tellraw @a ${JSON.stringify([
-          { text: 'Attempting to convert image ', color: bot.colors.primary },
-          { text: args.join(' ').replace(/§.?/g, ''), color: bot.colors.secondary },
-          '.'
-        ])}`)
+    if (!isUrl(src) && !fs.existsSync(src)) throw FILE_DOES_NOT_EXIST_ERROR.create()
+
+    source.sendFeedback([
+      { text: 'Attempting to convert image ', ...bot.styles.primary },
+      { text: src, ...bot.styles.secondary },
+    ], true)
+
+    convertImage(src, (err, lines) => {
+      if (err) {
+        source.sendError(err.toString(), false)
+        return
       }
-      convertImage(src, (err, lines) => {
-        if (err) {
-          bot.core.run(`minecraft:tellraw @a ${JSON.stringify({ text: err.message, color: bot.colors.error })}`)
-          return
-        }
-        lines.forEach((line, i) => {
-          bot.exploits.execute(`at ${player.UUID} run summon armor_stand ~ ~${(i * -0.05) + (lines.length * 0.05) - 0.3} ~ ${SNBT.stringify(nbt.comp({ CustomName: nbt.string(line), CustomNameVisible: nbt.byte(1), Invisible: nbt.byte(1), Marker: nbt.byte(1), Health: nbt.float(0), DeathTime: nbt.int(99999) }))}`)
-          if ((i + 1) >= lines.length) bot.core.run(`minecraft:tellraw @a ${JSON.stringify({ text: 'Finished rendering!', color: bot.colors.primary })}`)
-        })
+      lines.forEach((line, i) => {
+        bot.exploits.execute(`at ${player.UUID} run summon armor_stand ~ ~${(i * -0.05) + (lines.length * 0.05) - 0.3} ~ ${SNBT.stringify(nbt.comp({ CustomName: nbt.string(line), CustomNameVisible: nbt.byte(1), Invisible: nbt.byte(1), Marker: nbt.byte(1), Health: nbt.float(0), DeathTime: nbt.int(99999) }))}`)
+        if ((i + 1) >= lines.length) source.sendFeedback({ text: 'Finished rendering!', ...bot.styles.primary }, true)
       })
-      break
-    case 'list':
-      files = fs.readdirSync('./images')
-      files.filter((file) => file.endsWith('.jpg'))
+    })
+  },
 
-      primary = false
-      msg = [{ text: 'Images - ', color: 'gray' }]
-      files.forEach((file) => {
-        msg.push({
-          text: `${file} `,
-          color: (((primary = !primary)) ? bot.colors.primary : bot.colors.secondary),
-          clickEvent: { action: 'run_command', value: `${bot.prefix}${name} render ${file}` },
-          hoverEvent: { action: 'show_text', value: 'Click to render the image' }
-        })
-      })
-      bot.core.run(`/tellraw @a ${JSON.stringify(msg)}`)
-      break
-    default:
-      throw new Error('Invalid or missing argument.')
+  listCommand (context) {
+    this.listImages(context, IMAGE_DIRECTORY)
+  },
+
+  locationListCommand (context) {
+    this.listImages(context, context.getArgument('location'))
+  },
+
+  async listImages (context, path) {
+    const source = context.source
+    const bot = source.bot
+
+    try {
+      const list = await bot.listFiles(path)
+      source.sendFeedback(['', { text: 'Images - ', ...bot.styles.primary }, ...list], false)
+    } catch (error) {
+      source.sendError(error.toString())
+    }
   }
 }
-
-module.exports = { name, description, usages, aliases, enabled, execute, permLevel }
