@@ -13,7 +13,7 @@ if (!fs.existsSync(configPath)) {
 }
 const config = json5.parse(fs.readFileSync(configPath, 'utf-8'))
 
-const logdir = 'logs'
+const logdir = config.paths.logs ?? 'logs'
 if (!fs.existsSync(logdir)) fs.mkdirSync(logdir)
 
 let logfile = path.join(logdir, moment().format('YYYY-MM-DD'))
