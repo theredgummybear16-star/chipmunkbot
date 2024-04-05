@@ -52,6 +52,7 @@ function createBot (options = {}) {
   bot.autoReconnect = options.autoReconnect
   bot.randomizeUsername = options.randomizeUsername
   bot['online-mode'] = options['online-mode']
+
   // set the client and add listeners
   bot.on('set_client', (client) => {
     client.on('connect', () => bot.emit('connect'))
