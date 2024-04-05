@@ -10,8 +10,8 @@ let commands
 function loadCommands () {
   commands = []
 
-  fs.readdirSync('commands').forEach(filename => {
-    const filepath = path.resolve('commands', filename)
+  for (const filename of fs.readdirSync(path.resolve(__dirname, '..', 'commands'))) {
+    const filepath = path.resolve(__dirname, '..', 'commands', filename)
     if (!filepath.endsWith('.js') || !fs.statSync(filepath).isFile()) return
     try {
       delete require.cache[require.resolve(filepath)]
@@ -19,7 +19,7 @@ function loadCommands () {
     } catch (error) {
       console.error('Error loading command', filepath, ':', error)
     }
-  })
+  }
 }
 loadCommands()
 

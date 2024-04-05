@@ -4,9 +4,9 @@ const fs = require('fs')
 const path = require('path')
 
 const plugins = []
-for (const filename of fs.readdirSync('plugins')) {
+for (const filename of fs.readdirSync(path.resolve(__dirname, 'plugins'))) {
   if (!filename.endsWith('.js')) return
-  plugins.push(require(path.resolve('plugins', filename)))
+  plugins.push(require(path.resolve(__dirname, 'plugins', filename)))
 }
 
 function createBot (options = {}) {
