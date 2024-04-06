@@ -3,17 +3,16 @@ const { location, path, isUrl } = require('../util/command/argument/location')
 const TextMessage = require('../util/command/text_message')
 const fs = require('fs')
 
-const SONG_DIRECTORY = 'songs'
 const FILE_DOES_NOT_EXIST_ERROR = new DynamicCommandExceptionType(filename => new TextMessage(['File ', filename, ' does not exist']))
 
 module.exports = {
-  register (dispatcher) {
+  register (dispatcher, { bot }) {
     const node = dispatcher.register(
       literal('music')
         .then(
           literal('play')
             .then(
-              argument('location', location(SONG_DIRECTORY))
+              argument('location', location(bot.paths.music))
                 .executes(this.playCommand)
             )
         )
@@ -33,7 +32,7 @@ module.exports = {
           literal('list')
             .executes(this.listCommand.bind(this))
             .then(
-              argument('location', path(SONG_DIRECTORY))
+              argument('location', path(bot.paths.music))
                 .executes(this.locationListCommand.bind(this))
             )
         )
@@ -51,31 +50,33 @@ module.exports = {
 
     if (!isUrl(filepath) && !fs.existsSync(filepath)) throw FILE_DOES_NOT_EXIST_ERROR.create(filepath)
 
-    bot.music.queue.push(filepath)
+    if (!bot.music.queue.length) bot.music.play(filepath)
+    else bot.music.queue.push(filepath)
+
     source.sendFeedback([
       { text: 'Added ', ...bot.styles.primary },
       { text: filepath.replace(/.+\//g, ''), ...bot.styles.secondary },
-      ' to the music queue.'
+      ' to the music queue'
     ], false)
   },
 
   skipCommand (context) {
-    const bot = context.bot
+    const bot = context.source.bot
     bot.music.skip()
   },
 
   stopCommand (context) {
-    const bot = context.bot
+    const bot = context.source.bot
     bot.music.stop()
   },
 
   loopCommand (context) {
-    const bot = context.bot
+    const bot = context.source.bot
     bot.music.looping = !bot.music.looping
   },
 
   listCommand (context) {
-    this.listSongs(context, SONG_DIRECTORY)
+    this.listSongs(context, context.source.bot.paths.music)
   },
 
   locationListCommand (context) {

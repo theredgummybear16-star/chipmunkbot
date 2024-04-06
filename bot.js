@@ -28,6 +28,11 @@ function createBot (options = {}) {
   options['online-mode'].username ??= null
   options['online-mode'].password ??= null
 
+  options.paths.logs ??= 'logs'
+  options.paths.music ??= 'music'
+  options.paths.images ??= 'images'
+  options.paths.persistent ??= 'persistent'
+
   // fard
   if (options.randomizeUsername) {
     options.username += '\u00a7' + String.fromCharCode(Math.floor(Math.random() * 65535))
@@ -49,6 +54,7 @@ function createBot (options = {}) {
   bot.prefix = options.prefix
   bot.brand = options.brand
   bot.styles = options.styles
+  bot.paths = options.paths
   bot.autoReconnect = options.autoReconnect
   bot.randomizeUsername = options.randomizeUsername
   bot['online-mode'] = options['online-mode']

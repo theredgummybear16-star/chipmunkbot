@@ -3,17 +3,16 @@ const { location, path, isUrl } = require('../util/command/argument/location')
 const TextMessage = require('../util/command/text_message')
 const fs = require('fs')
 
-const IMAGE_DIRECTORY = 'images'
 const FILE_DOES_NOT_EXIST_ERROR = new DynamicCommandExceptionType(filename => new TextMessage(['File ', filename, ' does not exist']))
 
 module.exports = {
-  register (dispatcher) {
+  register (dispatcher, { bot }) {
     const node = dispatcher.register(
       literal('image')
         .then(
           literal('render')
             .then(
-              argument('location', location(IMAGE_DIRECTORY))
+              argument('location', location(bot.paths.images))
                 .executes(this.renderCommand)
             )
         )
@@ -21,7 +20,7 @@ module.exports = {
           literal('list')
             .executes(this.listCommand.bind(this))
             .then(
-              argument('location', path(IMAGE_DIRECTORY))
+              argument('location', path(bot.paths.images))
                 .executes(this.locationListCommand.bind(this))
             )
         )
@@ -57,7 +56,7 @@ module.exports = {
   },
 
   listCommand (context) {
-    this.listImages(context, IMAGE_DIRECTORY)
+    this.listImages(context, context.source.bot.paths.images)
   },
 
   locationListCommand (context) {

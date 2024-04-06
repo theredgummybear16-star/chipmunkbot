@@ -102,7 +102,7 @@ function inject (bot) {
 
     for (const command of commands) {
       try {
-        command.register(bot.commands.dispatcher)
+        command.register(bot.commands.dispatcher, { bot })
       } catch (error) {
         console.error('Unable to register command:', error)
       }

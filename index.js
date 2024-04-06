@@ -40,7 +40,12 @@ async function main () {
 
   const bots = []
   for (const options of config.bots) {
-    const mergedOptions = { console, ...(config.all ?? {}), ...options }
+    const mergedOptions = {
+      console,
+      paths: config.paths,
+      ...(config.all ?? {}),
+      ...options
+    }
     if (mergedOptions.matrix && typeof mergedOptions.matrix.client !== 'object') mergedOptions.matrix.client = matrixClients[mergedOptions.matrix.client]
 
     const bot = createBot(mergedOptions)

@@ -42,7 +42,7 @@ function inject (bot) {
       msg.push({ text: ' | ', color: 'dark_gray' })
       msg.push({ text: 'Looping', ...bot.styles.secondary })
     }
-    bot.core.run('/title @a actionbar ' + JSON.stringify(msg))
+    bot.core.run('title @a actionbar ' + JSON.stringify(msg))
   }, 500)
 
   function _playNextSong () {
@@ -72,16 +72,15 @@ function inject (bot) {
       song.time = 0
       bot.music.nowPlaying = song
     } catch (err) {
-      bot.core.run('minecraft:tellraw @a ' + JSON.stringify({ text: err.message, ...bot.styles.error }))
+      bot.tellraw({ text: err.message, ...bot.styles.error }, '@a')
       return
     }
 
     // play the music lol
-    bot.core.run(`/tellraw @a ${JSON.stringify([
+    bot.tellraw([
       { text: 'Now playing ', ...bot.styles.primary },
-      { text: song.name, ...bot.styles.secondary },
-      '.'
-    ])}`)
+      { text: song.name, ...bot.styles.secondary }
+    ], '@a')
     bot.music.playing = true
     bot.music.looping = song.loop
     let startTime = (new Date()).valueOf()
@@ -93,7 +92,7 @@ function inject (bot) {
         if (time >= note.time) {
           const floatingpitch = Math.pow(2, (note.pitch - 12) / 12.0)
           bot.core.run(`minecraft:execute at @a run playsound block.note_block.${note.instrument} record @p ^1 ^ ^ 99 ${floatingpitch}`)
-  bot.core.run(`minecraft:execute at @a run playsound block.note_block.${note.instrument} record @p ^-1 ^ ^ 99 ${floatingpitch}`)
+          bot.core.run(`minecraft:execute at @a run playsound block.note_block.${note.instrument} record @p ^-1 ^ ^ 99 ${floatingpitch}`)
           notes.splice(i, 1)
         }
       })
@@ -109,11 +108,10 @@ function inject (bot) {
         clearInterval(bot.music._interval)
         bot.music.playing = false
 
-        bot.core.run('/tellraw @a ' + JSON.stringify([
+        bot.tellraw([
           { text: 'Finished playing ', color: 'green' },
-          { text: bot.music.nowPlaying.name, color: 'dark_green' },
-          '.'
-        ]))
+          { text: bot.music.nowPlaying.name, color: 'dark_green' }
+        ], '@a')
         if (bot.music.queue.length !== 0) _playNextSong()
       }
     }, 50)
