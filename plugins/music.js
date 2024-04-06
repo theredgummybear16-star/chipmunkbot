@@ -91,8 +91,7 @@ function inject (bot) {
       notes.forEach(async (note, i) => {
         if (time >= note.time) {
           const floatingpitch = Math.pow(2, (note.pitch - 12) / 12.0)
-          bot.core.run(`minecraft:execute at @a run playsound block.note_block.${note.instrument} record @p ^1 ^ ^ 99 ${floatingpitch}`)
-          bot.core.run(`minecraft:execute at @a run playsound block.note_block.${note.instrument} record @p ^-1 ^ ^ 99 ${floatingpitch}`)
+          bot.core.run(`minecraft:execute at @a run playsound block.note_block.${note.instrument} record @p ~ ~ ~ ${note.volume} ${floatingpitch}`)
           notes.splice(i, 1)
         }
       })
