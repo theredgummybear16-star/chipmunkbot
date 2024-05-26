@@ -1,42 +1,22 @@
-const fs = require('fs')
-const path = require('path')
-
-const filepath = path.resolve('persistent', 'seen.json')
-
-// load the seen data
-let seen = {}
-try {
-  seen = require(filepath)
-} catch (e) {
-  console.log('An error occured while loading seen players.')
-}
-
-// save it every 5 minutes
-setInterval(() => {
-  fs.writeFileSync(filepath, JSON.stringify(seen))
-}, 5 * 6000)
-
-// expose the data to the bot
 function inject (bot) {
-  bot.seen = seen
+  bot.on('player_data_loaded', (player, data) => {
+    data.data.seen ??= {}
+    const seenData = data.data.seen
 
-  bot.on('player_added', player => {
-    if (player.uuid === bot.uuid) return
-
-    seen[player.username] ??= {}
-    if (seen[player.username].first == null) {
-      seen[player.username].first = new Date()
-      bot.core.run('minecraft:tellraw @a ' + JSON.stringify([
+    if (seenData.first == null) {
+      seenData.first = new Date()
+      bot.tellraw([
         { text: 'Welcome ', ...bot.styles.primary },
         { text: player.username, ...bot.styles.secondary },
         ' to the server!'
-      ]))
+      ], '@a')
     }
-    seen[player.username].last = new Date()
+    seenData.last = new Date()
   })
 
-  bot.on('player_removed', player => {
-    if (seen[player.username] != null) seen[player.username].last = new Date()
+  bot.on('player_data_unloading', (player, data) => {
+    const seenData = data.data.seen
+    if (seenData != null) seenData.last = new Date()
   })
 }
 

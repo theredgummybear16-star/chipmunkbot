@@ -35,7 +35,7 @@ module.exports = {
     node.permissionLevel = 0
   },
 
-  sendCommand (context) {
+  async sendCommand (context) {
     const source = context.source
     const bot = source.bot
     const player = source.getPlayerOrThrow()
@@ -43,7 +43,13 @@ module.exports = {
     const username = context.getArgument('username')
     const message = context.getArgument('message')
 
-    bot.sendMail(player.username, username, message)
+    try {
+      await bot.sendMail(player.username, username, message)
+    } catch (error) {
+      source.sendError('Unable to send mail: ' + error)
+      return
+    }
+
     bot.tellraw([
       { text: 'Sent ', ...bot.styles.primary },
       { text: message, ...bot.styles.secondary },
@@ -56,16 +62,17 @@ module.exports = {
     const source = context.source
     const bot = source.bot
     const player = source.getPlayerOrThrow()
+    const playerData = bot.playerData[player.uuid]
 
-    const messages = bot.mail[player.username]
-    if (!messages || messages.length < 1) {
+    const messages = playerData.data?.mail
+    if (!messages || !messages.length) {
       bot.tellraw({ text: 'You have no mail', ...bot.styles.primary }, createUuidSelector(player.uuid))
       return
     }
 
     const msg = [{ text: 'Mail:\n', ...bot.styles.primary }]
     messages.forEach((message) => {
-      msg.push(`${message.sender} (from ${message.host}): `)
+      msg.push(`${message.sender} (from ${message.host}:${message.port}): `)
       msg.push({ text: `${message.message}\n`, ...bot.styles.secondary })
     })
     msg[msg.length - 1].text = msg[msg.length - 1].text.slice(0, -1)

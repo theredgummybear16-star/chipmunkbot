@@ -1,27 +1,19 @@
-const fs = require('fs')
-const path = require('path')
-
-const filepath = path.resolve('persistent', 'mail.json')
-
-// load the blacklist
-let mail = {}
-try {
-  mail = require(filepath)
-} catch (e) {
-  console.log('An error occured while loading the mail.')
-}
-
-// save it every 5 minutes
-setInterval(() => {
-  fs.writeFileSync(filepath, JSON.stringify(mail))
-}, 5 * 6000)
-
-// make the bot uuid ban blacklisted players
 function inject (bot) {
-  bot.mail = mail
-  bot.sendMail = (sender, reciever, message) => {
-    if (!mail[reciever]) mail[reciever] = []
-    mail[reciever].push({ sender: sender, message, host: bot.host })
+  bot.sendMail = sendMail
+
+  async function sendMail (sender, receiver, message) {
+    let playerData = Object.values(bot.playerData).find(playerData => playerData.data.username === receiver)
+
+    let loadedManually = false
+    if (!playerData) {
+      playerData = await bot.loadPlayerData(receiver)
+      loadedManually = true
+    }
+
+    playerData.data.mail ??= []
+    playerData.data.mail.push({ sender: sender, message, host: bot.host, port: bot.port })
+
+    if (loadedManually) await playerData.save()
   }
 }
 

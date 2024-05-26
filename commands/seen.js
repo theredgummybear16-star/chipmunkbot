@@ -1,5 +1,6 @@
 const { literal, argument, string, DynamicCommandExceptionType } = require('brigadier-commands')
 const TextMessage = require('../util/command/text_message')
+
 const NEVER_SEEN_ERROR = new DynamicCommandExceptionType(username => new TextMessage([username, ' was never seen']))
 
 module.exports = {
@@ -16,14 +17,26 @@ module.exports = {
     node.permissionLevel = 0
   },
 
-  seenCommand (context) {
+  async seenCommand (context) {
     const source = context.source
     const bot = source.bot
 
     const username = context.getArgument('username')
-    if (bot.seen[username] == null) throw NEVER_SEEN_ERROR.create(username)
 
-    const { first, last } = bot.seen[username]
+    let playerData = Object.values(bot.playerData).find(playerData => playerData.data.username === username)
+
+    if (!playerData) {
+      try {
+        playerData = await bot.loadPlayerData(username)
+      } catch (error) {
+        source.sendError('Unable to load player data: ' + error)
+        return
+      }
+    }
+
+    if (!playerData.data?.seen) throw NEVER_SEEN_ERROR.create()
+
+    const { first, last } = playerData.data.seen
     source.sendFeedback([
       { text: '', ...bot.styles.primary },
       { text: username, ...bot.styles.secondary },
