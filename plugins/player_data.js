@@ -25,7 +25,6 @@ async function inject (bot) {
 
   bot.on('player_added', handlePlayerAdded)
 
-
   async function handlePlayerAdded (player) {
     if (player.uuid === bot.uuid) return
 
