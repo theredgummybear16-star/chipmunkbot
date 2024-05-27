@@ -59,13 +59,13 @@ class PlayerData extends PersistentData {
     int16Array[0] = unsignedPort
     const signedPort = int16Array[0]
 
-    const result =  {
+    const result = {
       sender: nbt.string(mail.sender),
       message: nbt.string(mail.message),
       host: nbt.string(mail.host)
     }
     if (unsignedPort !== 25565) result.port = nbt.short(signedPort)
-    
+    return result
   }
 }
 
