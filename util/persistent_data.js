@@ -46,7 +46,10 @@ class PersistentData {
     gzip.write(nbt.writeUncompressed(data))
     gzip.end()
 
-    return new Promise(resolve => gzip.on('finish', () => void resolve())) // not sure if this is needed but yes
+    return new Promise((resolve, reject) => {
+      gzip.on('finish', () => resolve())
+      gzip.on('error', error => reject(error))
+    })
   }
 
   async unload (save) {

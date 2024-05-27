@@ -30,7 +30,7 @@ class PlayerData extends PersistentData {
     const unsignedPort = uint16Array[0]
 
     return {
-      sender: nbt.comp({ uuid: mail?.sender?.uuid }),
+      sender: String(mail?.sender?.value),
       message: String(mail?.message?.value),
       host: String(mail?.host?.value),
       port: unsignedPort
