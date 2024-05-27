@@ -10,6 +10,8 @@ function inject (bot) {
       loadedManually = true
     }
 
+    if (loadedManually) playerData.data.username ??= receiver
+
     playerData.data.mail ??= []
     playerData.data.mail.push({ sender: sender, message, host: bot.host, port: bot.port })
 
