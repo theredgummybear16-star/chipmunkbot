@@ -23,6 +23,11 @@ function loadCommands () {
 }
 loadCommands()
 
+const patchedExecuteSource = CommandDispatcher.prototype.execute
+   .toString()
+   .replace('context.command(', 'await context.command(')
+const patchedExecute = eval(`const { ParseResults, StringReader } = require('brigadier-commands'); ({ async ${patchedExecuteSource} })`).execute
+
 function inject (bot) {
   bot.commands = {
     dispatcher: null,
@@ -54,9 +59,9 @@ function inject (bot) {
     bot.commands.execute(plain.substring(bot.prefix.length), new CommandSource({ bot, player: sender, sendFeedback, displayName }))
   })
 
-  function execute (command, source) {
+  async function execute (command, source) {
     try {
-      bot.commands.dispatcher.execute(command, source)
+      return await patchedExecute.call(bot.commands.dispatcher, command, source)
     } catch (error) {
       if (error instanceof CommandSyntaxException) {
         const text = (error._message instanceof TextMessage) ? error._message.text : error._message.getString()
@@ -64,10 +69,11 @@ function inject (bot) {
         const context = getContext(error)
         if (context) source.sendError(context)
 
-        return
+        return 1
       }
 
       source.sendError({ translate: 'command.failed', hoverEvent: { action: 'show_text', contents: error.stack } })
+      return 1
     }
   }
 

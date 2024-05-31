@@ -75,23 +75,19 @@ module.exports = {
     bot.music.looping = !bot.music.looping
   },
 
-  listCommand (context) {
-    this.listSongs(context, context.source.bot.paths.music)
+  async listCommand (context) {
+    await this.listSongs(context, context.source.bot.paths.music)
   },
 
-  locationListCommand (context) {
-    this.listSongs(context, context.getArgument('location'))
+  async locationListCommand (context) {
+    await this.listSongs(context, context.getArgument('location'))
   },
 
   async listSongs (context, path) {
     const source = context.source
     const bot = source.bot
 
-    try {
-      const list = await bot.listFiles(path)
-      source.sendFeedback(['', { text: 'Songs - ', ...bot.styles.primary }, ...list], false)
-    } catch (error) {
-      source.sendError(error.toString())
-    }
+    const list = await bot.listFiles(path)
+    source.sendFeedback(['', { text: 'Songs - ', ...bot.styles.primary }, ...list], false)
   }
 }

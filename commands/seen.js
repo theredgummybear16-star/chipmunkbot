@@ -2,6 +2,7 @@ const { literal, argument, string, DynamicCommandExceptionType } = require('brig
 const TextMessage = require('../util/command/text_message')
 
 const NEVER_SEEN_ERROR = new DynamicCommandExceptionType(username => new TextMessage([username, ' was never seen']))
+const UNABLE_TO_LOAD_PLAYER_DATA_ERROR = new DynamicCommandExceptionType(error => new TextMessage([{ text: 'An unexpected error occurred trying to load that player\'s data', hoverEvent: { action: 'show_text', contents: error.stack } }]))
 
 module.exports = {
   register (dispatcher) {
@@ -29,12 +30,11 @@ module.exports = {
       try {
         playerData = await bot.loadPlayerData(username)
       } catch (error) {
-        source.sendError('Unable to load player data: ' + error)
-        return
+        throw UNABLE_TO_LOAD_PLAYER_DATA_ERROR.create(error)
       }
     }
 
-    if (!playerData.data?.seen) throw NEVER_SEEN_ERROR.create()
+    if (!playerData.data?.seen) throw NEVER_SEEN_ERROR.create(username)
 
     const { first, last } = playerData.data.seen
     source.sendFeedback([

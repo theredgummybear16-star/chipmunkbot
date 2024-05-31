@@ -55,23 +55,19 @@ module.exports = {
     })
   },
 
-  listCommand (context) {
-    this.listImages(context, context.source.bot.paths.images)
+  async listCommand (context) {
+    await this.listImages(context, context.source.bot.paths.images)
   },
 
-  locationListCommand (context) {
-    this.listImages(context, context.getArgument('location'))
+  async locationListCommand (context) {
+    await this.listImages(context, context.getArgument('location'))
   },
 
   async listImages (context, path) {
     const source = context.source
     const bot = source.bot
 
-    try {
-      const list = await bot.listFiles(path)
-      source.sendFeedback(['', { text: 'Images - ', ...bot.styles.primary }, ...list], false)
-    } catch (error) {
-      source.sendError(error.toString())
-    }
+    const list = await bot.listFiles(path)
+    source.sendFeedback(['', { text: 'Images - ', ...bot.styles.primary }, ...list], false)
   }
 }

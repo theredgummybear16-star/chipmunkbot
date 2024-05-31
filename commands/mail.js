@@ -1,5 +1,7 @@
-const { literal, argument, string, greedyString } = require('brigadier-commands')
+const { literal, argument, string, greedyString, DynamicCommandExceptionType } = require('brigadier-commands')
 const { createUuidSelector } = require('../util/command/utility')
+
+const UNABLE_TO_LOAD_PLAYER_DATA_ERROR = new DynamicCommandExceptionType(error => new TextMessage([{ text: 'An unexpected error occurred trying to send that message', hoverEvent: { action: 'show_text', contents: error.stack } }]))
 
 module.exports = {
   register (dispatcher) {
@@ -46,8 +48,7 @@ module.exports = {
     try {
       await bot.sendMail(player.username, username, message)
     } catch (error) {
-      source.sendError('Unable to send mail: ' + error)
-      return
+      throw UNABLE_TO_SEND_MAIL_ERROR.create(error)
     }
 
     bot.tellraw([
