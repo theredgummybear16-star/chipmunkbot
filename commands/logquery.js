@@ -46,9 +46,9 @@ module.exports = {
     source.sendFeedback([{ text: 'Searching for instances of ', ...bot.styles.primary }, { text: string, ...bot.styles.secondary }, ' in logs...'], false)
 
     let count = 0
-    await this.queryLogs(source, line => line.includes(string) && count++)
+    const ran = await this.queryLogs(source, line => line.includes(string) && count++)
 
-    source.sendFeedback([{ text: 'Found ', ...bot.styles.primary }, { text: count + '', ...bot.styles.secondary }, ' instances of ', { text: string, ...bot.styles.secondary }], true)
+    if (ran) source.sendFeedback([{ text: 'Found ', ...bot.styles.primary }, { text: count + '', ...bot.styles.secondary }, ' instances of ', { text: string, ...bot.styles.secondary }], true)
   },
  
   abortCommand (context) {
@@ -98,11 +98,12 @@ module.exports = {
       this.stream.on('error', () => {})
       await waitForFinish(this.stream)
 
-      if (!this.running) return // if this was aborted
+      if (!this.running) return false // if this was aborted
     }
 
     this.running = false
     this.stream = null
+    return true
   }
 }
 
