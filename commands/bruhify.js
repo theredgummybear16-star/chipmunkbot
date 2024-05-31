@@ -4,6 +4,10 @@ const colorsys = require('colorsys')
 module.exports = {
   isBruhifying: false,
 
+  create () {
+    return Object.create(this)
+  },
+
   register (dispatcher) {
     const node = dispatcher.register(
       literal('bruhify')

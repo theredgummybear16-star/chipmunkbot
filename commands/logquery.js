@@ -10,6 +10,10 @@ module.exports = {
   running: false,
   stream: null,
 
+  create () {
+    return Object.create(this)
+  },
+
   register (dispatcher) {
     const node = dispatcher.register(
       literal('logquery')
@@ -28,6 +32,10 @@ module.exports = {
 
     node.description = 'Searches for text in log files'
     node.permissionLevel = 0
+  },
+
+  cleanup () {
+    this.abort()
   },
 
   async countCommand (context) {

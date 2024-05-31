@@ -8,6 +8,10 @@ const UNKNOWN_CLIENT_ERROR = new DynamicCommandExceptionType(string => new TextM
 module.exports = {
   clients: [],
 
+  create () {
+    return Object.create(this)
+  },
+
   register (dispatcher) {
     const node = dispatcher.register(
       literal('client')
@@ -46,6 +50,10 @@ module.exports = {
 
     node.description = 'Creates and manages this.clients using minecraft-protocol'
     node.permissionLevel = 0
+  },
+
+  cleanup () {
+    this.clients.forEach(client => client.end())
   },
 
   createCommand (context) {

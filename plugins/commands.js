@@ -35,6 +35,8 @@ function inject (bot) {
     reload,
   }
 
+  let cleanups = []
+
   bot.on('message', ({ sender, plain }) => {
     if (!plain.startsWith(bot.prefix)) return
 
@@ -103,11 +105,17 @@ function inject (bot) {
   }
 
   function reload (loadFiles = true) {
-    bot.commands.dispatcher = new CommandDispatcher()
+    for (const cleanup of cleanups) cleanup()
     if (loadFiles) loadCommands()
 
-    for (const command of commands) {
+    bot.commands.dispatcher = new CommandDispatcher()
+    cleanups = []
+
+    for (let command of commands) {
       try {
+        if (command.create) command = command.create()
+        if (command.cleanup) cleanups.push(() => command.cleanup())
+
         command.register(bot.commands.dispatcher, { bot })
       } catch (error) {
         console.error('Unable to register command:', error)
