@@ -95,71 +95,74 @@ class Console extends EventEmitter {
     this.logdir = logdir
     const filename = path.join(logdir, 'latest.log')
 
-    if (await fileExists(filename)) {
-      const inStream = fs.createReadStream(filename)
-      let outStreamRaw
-      let outStreamGzip
-
-      inStream.on('data', chunk => {
-        if (!outStreamRaw) {
-          // Attempt to read the first line (assumed to have a date)
-          let idx = -1
-          for (let i = 0; i < chunk.length; i++) {
-            if (chunk[i] === 0x0a || chunk[i] === 0x0d) {
-              idx = i + 1
-              break
-            }
-          }
-          if (chunk[idx] === 0x0d && chunk[idx + 1] === 0x0a) idx++
-
-          let date
-          if (idx !== -1) {
-            date = chunk.subarray(0, idx).toString().trim()
-
-            // sanity checking
-            const parts = date.split('-').map(Number)
-            if (parts.length !== 3) idx = -1
-            else if (parts.some(part => Number.isNaN(part))) idx = -1
-          }
-
-          if (idx !== -1) {
-            // The sanity checks passed, so we can skip the date now
-            chunk = chunk.subarray(idx)
-          } else {
-            // stat the file for the creation date
-            const stat = fs.statSync(filename)
-            date = formatDate(stat.birthtime)
-          }
-
-          // handle duplicates
-          const prefix = this.logdir + '/'
-          const suffix = '.log.gz'
-          let outFilename = prefix + date + suffix
-          let count = 1
-          while (fs.existsSync(outFilename)) {
-            outFilename = prefix + date + '-' + count++ + suffix
-          }
-
-          // so much for just some output streams...
-          outStreamRaw = fs.createWriteStream(outFilename)
-          outStreamGzip = zlib.createGzip()
-
-          outStreamGzip.on('data', chunk => outStreamRaw.write(chunk))
-          outStreamGzip.on('end', () => outStreamRaw.end())
-        }
-
-        outStreamGzip.write(chunk)
-      })
-
-      await stream.finished(inStream)
-      outStreamGzip?.end()
-    }
+    if (await fileExists(filename)) await copyLatestLog(this.logdir, filename)
 
     this.filename = filename
     this.#writeStream = fs.createWriteStream(filename)
     this.#writeStream.setDefaultEncoding('utf-8')
     this.#writeStream.write(formatDate() + '\n')
   }
+}
+
+async function copyLatestLog (logdir, filename) {
+  const input = fs.createReadStream(filename)
+  let out
+  let gzip
+
+  input.on('data', chunk => {
+    if (gzip) {
+      gzip.write(chunk)
+      return
+    }
+
+    // Attempt to read the first line (assumed to have a date)
+    let idx = -1
+    for (let i = 0; i < chunk.length; i++) {
+      if (chunk[i] === 0x0a || chunk[i] === 0x0d) {
+        idx = i + 1
+        break
+      }
+    }
+    if (chunk[idx] === 0x0d && chunk[idx + 1] === 0x0a) idx++
+
+    let date
+    if (idx !== -1) {
+      date = chunk.subarray(0, idx).toString().trim()
+
+      // sanity checking
+      const parts = date.split('-').map(Number)
+      if (parts.length !== 3) idx = -1
+      else if (parts.some(part => Number.isNaN(part))) idx = -1
+    }
+
+    if (idx !== -1) {
+      // The sanity checks passed, so we can skip the date now
+      chunk = chunk.subarray(idx)
+    } else {
+      // stat the file for the creation date
+      const stat = fs.statSync(filename)
+      date = formatDate(stat.birthtime)
+    }
+
+    // handle duplicates
+    const prefix = logdir + '/'
+    const suffix = '.log.gz'
+    let outFilename = prefix + date + suffix
+    let count = 1
+    while (fs.existsSync(outFilename)) {
+      outFilename = prefix + date + '-' + count++ + suffix
+    }
+
+    // so much for just some output streams...
+    out = fs.createWriteStream(outFilename)
+    gzip = zlib.createGzip()
+
+    gzip.pipe(out)
+    gzip.write(chunk)
+  })
+
+  await stream.finished(input)
+  gzip?.end()
 }
 
 function formatDate (date = new Date()) {

@@ -3,6 +3,7 @@ const TextMessage = require('../util/command/text_message')
 const fs = require('fs')
 const path = require('path')
 const zlib = require('zlib')
+const stream = require('stream/promises')
 
 const LOG_QUERY_ALREADY_RUNNING_ERROR = new SimpleCommandExceptionType(new TextMessage('Another log query is already running!'))
 
@@ -74,7 +75,10 @@ module.exports = {
 
     this.running = true
 
-    for (const filename of await fs.promises.readdir(logsDir)) {
+    const filenames = await fs.promises.readdir(logsDir)
+    for (let i = 0; i < filenames.length; i++) {
+      const filename = filenames[i]
+
       const readStream = fs.createReadStream(path.join(logsDir, filename))
       this.stream = readStream
 
@@ -95,8 +99,10 @@ module.exports = {
         for (const line of lines.split('\n')) handler(line)
       })
 
-      this.stream.on('error', () => {})
-      await waitForFinish(this.stream)
+      try {
+        await stream.finished(this.stream)
+      } catch {
+      }
 
       if (!this.running) return false // if this was aborted
     }
@@ -105,8 +111,4 @@ module.exports = {
     this.stream = null
     return true
   }
-}
-
-function waitForFinish (stream) {
-  return new Promise(resolve => stream.on('close', resolve))
 }

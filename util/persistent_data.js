@@ -1,7 +1,8 @@
 const fs = require('fs/promises')
-const _fs = require('fs')
-const nbt = require('prismarine-nbt')
+const { createWriteStream } = require('fs')
 const zlib = require('zlib')
+const stream = require('stream/promises')
+const nbt = require('prismarine-nbt')
 const fileExists = require('./file_exists')
 
 class PersistentData {
@@ -40,18 +41,14 @@ class PersistentData {
     const data = this.unparse(this.data)
     if (await fileExists(this.filepath)) await fs.copyFile(this.filepath, this.filepath + '_old') // Back up our data before a save
 
-    return new Promise((resolve, reject) => {
-      const gzip = zlib.createGzip()
-      const out = _fs.createWriteStream(this.filepath)
+    const gzip = zlib.createGzip()
+    const out = createWriteStream(this.filepath)
 
-      gzip.on('finish', () => resolve())
-      gzip.on('error', error => reject(error))
-      out.on('error', error => reject(error))
+    gzip.pipe(out)
+    gzip.write(nbt.writeUncompressed(data))
+    gzip.end()
 
-      gzip.pipe(out)
-      gzip.write(nbt.writeUncompressed(data))
-      gzip.end()
-    })
+    await stream.finished(gzip)
   }
 
   async unload (save) {
