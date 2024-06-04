@@ -88,13 +88,6 @@ function createBot (options = {}) {
       bot.emit('login')
     })
 
-    // position code
-    bot.position = { x: null, y: null, z: null } // to prevent errors i guess
-    bot._client.on('position', (packet) => {
-      bot.position = packet
-      bot._client.write('teleport_confirm', { teleportId: packet.teleportId })
-    })
-
     bot._client.on('packet', (data, meta) => {
       bot.emit('packet', data, meta);
       bot.emit('packet.' + meta.name, data);
