@@ -33,7 +33,7 @@ module.exports = {
 
       const msg = {
         color: 'dark_aqua',
-        text: bot.prefix + node.name + ' ',
+        text: node.name + ' ',
         clickEvent: { action: 'suggest_command', value: bot.prefix + 'help ' + node.name },
         hoverEvent: { action: 'show_text', value: 'Click to see info about the command' }
       }

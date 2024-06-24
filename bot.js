@@ -13,7 +13,6 @@ function createBot (options = {}) {
   // defaults
   options.username ??= 'Bot'
   // options.password = options.password ?? null
-  options.prefix ??= '!'
   options.brand ??= 'vanilla' // found that mineflayer has this so i added it here lol
 
   options.styles ??= {}
@@ -51,7 +50,6 @@ function createBot (options = {}) {
   bot.host = options.host
   bot.port = options.port
 
-  bot.prefix = options.prefix
   bot.brand = options.brand
   bot.styles = options.styles
   bot.paths = options.paths

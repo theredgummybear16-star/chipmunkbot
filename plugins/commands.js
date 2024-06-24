@@ -28,17 +28,19 @@ const patchedExecuteSource = CommandDispatcher.prototype.execute
    .replace('context.command(', 'await context.command(')
 const patchedExecute = eval(`const { ParseResults, StringReader } = require('brigadier-commands'); ({ async ${patchedExecuteSource} })`).execute
 
-function inject (bot) {
+function inject (bot, options) {
   bot.commands = {
     dispatcher: null,
     execute,
     reload,
+    prefixes: options.prefixes ?? ['default.']
   }
 
   let cleanups = []
 
   bot.on('message', ({ sender, plain }) => {
-    if (!plain.startsWith(bot.prefix)) return
+    const prefix = bot.commands.prefixes.find(prefix => plain.startsWith(prefix))
+    if (!prefix) return
 
     function sendFeedback (message) {
       bot.tellraw(message, '@a')
@@ -58,7 +60,7 @@ function inject (bot) {
       text: sender.username
     }
 
-    bot.commands.execute(plain.substring(bot.prefix.length), new CommandSource({ bot, player: sender, sendFeedback, displayName }))
+    bot.commands.execute(plain.substring(prefix.length), new CommandSource({ bot, player: sender, sendFeedback, displayName }))
   })
 
   async function execute (command, source) {
