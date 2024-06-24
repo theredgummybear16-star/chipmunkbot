@@ -34,7 +34,7 @@ module.exports = {
       const msg = {
         color: 'dark_aqua',
         text: node.name + ' ',
-        clickEvent: { action: 'suggest_command', value: bot.prefix + 'help ' + node.name },
+        clickEvent: { action: 'suggest_command', value: bot.commands.prefixes[0] + 'help ' + node.name },
         hoverEvent: { action: 'show_text', value: 'Click to see info about the command' }
       }
       if (node.permissionLevel === 0) {
@@ -72,12 +72,12 @@ module.exports = {
     let msg
     if (usages.length !== 1) {
       msg = [
-        { text: bot.prefix + node.name, ...bot.styles.primary },
+        { text: node.name, ...bot.styles.primary },
         { text: ' (' + aliases.join(', ') + ')', color: 'white' },
         { text: ` - ${node.description}\n`, color: 'gray' }
       ]
       usages.forEach((usage, i) => {
-        msg.push(bot.prefix + node.name)
+        msg.push(node.name)
         msg.push({
           text: ` ${usage}\n`,
           ...bot.styles.secondary,
@@ -87,7 +87,7 @@ module.exports = {
       msg[msg.length - 1].text = msg[msg.length - 1].text.slice(0, -1)
     } else {
       msg = [
-        { text: bot.prefix + node.name, ...bot.styles.primary },
+        { text: node.name, ...bot.styles.primary },
         { text: ' (' + aliases.join(', ') + ')', color: 'white' },
         {
           text: ` ${usages[0]}`,
