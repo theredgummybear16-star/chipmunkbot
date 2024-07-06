@@ -11,7 +11,14 @@ function inject (bot) {
     block: { x: null, y: null, z: null },
 
     refill () {
-      const refillCommand = `/fill ${this.start.x} ${this.start.y} ${this.start.z} ${this.end.x} ${this.end.y} ${this.end.z} repeating_command_block{CustomName:'""'}`
+      const refillCommand = `fill ${this.start.x} ${this.start.y} ${this.start.z} ${this.end.x} ${this.end.y} ${this.end.z} repeating_command_block{CustomName:'""'}`
+
+      if (bot.proxy?.client) {
+        // Use chat commands when a player is logged into the proxy
+        bot.chat.command(refillCommand)
+        return
+      }
+
       const location = { x: Math.floor(bot.position.x), y: Math.floor(bot.position.y) - 1, z: Math.floor(bot.position.z) }
       const commandBlockId = bot.registry?.itemsByName.command_block.id
 

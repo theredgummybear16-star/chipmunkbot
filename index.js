@@ -54,6 +54,15 @@ async function main () {
 
     bot.on('error', error => bot.console.error(error))
   }
+
+  process.on('uncaughtException', error => {
+    if (error.stack.includes('protodef')) {
+      console.error('Uncaught protodef exception!\n' + error.stack)
+      return // Ignore protodef-related errors (packet-related)
+    }
+
+    throw error
+  })
 }
 
 main()
