@@ -39,35 +39,40 @@ module.exports = {
   },
 
   parseDefinitionText (text, source) {
-    const prefix = source.bot.prefix
+    const prefix = source.bot.commands.prefixes[0]
     const texts = []
     let string = ''
+    const state = { i: 0 }
 
-    for (let i = 0; i < text.length; i++) {
-      let c = text[i]
+    while (state.i < text.length) {
+      texts.push(this.readUntil(text, '[', state))
+      state.i++
 
-      if (c === '[') {
-        if (string) texts.push(string)
-        string = ''
-        let subword = ''
-        i++
-        for (; i < text.length; i++) {
-          c = text[i]
-          if (c === ']') {
-            if (subword) texts.push({ text: subword, underlined: true, clickEvent: { action: 'suggest_command', value: prefix + 'urban ' + subword } })
-            subword = ''
-            break
-          }
-          else subword += c
-        }
-        if (subword) texts.push({ text: subword, underlined: true, clickEvent: { action: 'suggest_command', value: prefix + 'urban ' + subword } })
+      if (state.i >= text.length) break // we are already done reading
+
+      const subword = this.readUntil(text, ']', state)
+      texts.push({ text: subword, underlined: true, clickEvent: { action: 'suggest_command', value: prefix + 'urban ' + subword } })
+      state.i++
+    }
+
+    return texts
+  },
+
+  readUntil (string, terminator, state) {
+    let substr = ''
+    for (; state.i < string.length && string[state.i] !== terminator; state.i++) {
+      const i = state.i
+      const c = string[i]
+
+      if (c === '\r') {
+        substr += '\n'
+        state.i += string[i + 1] === '\n' ? 2 : 1
         continue
       }
 
-      string += c
+      substr += c
     }
 
-    if (string) texts.push(string)
-    return texts
+    return substr
   }
 }

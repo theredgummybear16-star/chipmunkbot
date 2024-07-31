@@ -18,6 +18,8 @@ function inject (bot) {
   bot.on('packet.registry_data', packet => {
     bot.registry.loadDimensionCodec(packet.codec)
   })
+
+  bot.supportFeature = feature => bot.registry.supportFeature(feature)
 }
 
 module.exports = inject
