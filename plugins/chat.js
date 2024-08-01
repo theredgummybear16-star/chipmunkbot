@@ -6,11 +6,12 @@ const htmlStringify = require('../util/chat/stringify/html')
 const ansiStringify = require('../util/chat/stringify/ansi')
 
 const kaboomParser = require('../util/chat/message_parser/kaboom')
+const kaboomVanilleLikeParser = require('../util/chat/message_parser/kaboom_vanilla_like')
 
 function inject (bot) {
   bot.chat = {
     queue: [],
-    parsers: [kaboomParser],
+    parsers: [kaboomParser, kaboomVanilleLikeParser],
 
     message (message) {
       bot._client.write('chat_message', {

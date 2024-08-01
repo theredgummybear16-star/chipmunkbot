@@ -27,7 +27,6 @@ function parseMessage (message, data) {
     return undefined
   }
 
-  const playerListDisplayName = { extra: [prefix, displayName], text: '' }
   let sender
   if (data.senderUuid) {
     sender = data.players.find(player => player.uuid === data.senderUuid)
