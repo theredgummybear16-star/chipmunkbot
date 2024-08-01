@@ -13,27 +13,27 @@ module.exports = {
           literal('play')
             .then(
               argument('location', location(bot.paths.music))
-                .executes(this.playCommand)
+                .executes(c => this.playCommand(c))
             )
         )
         .then(
           literal('skip')
-            .executes(this.skipCommand)
+            .executes(c => this.skipCommand(c))
         )
         .then(
           literal('stop')
-            .executes(this.stopCommand)
+            .executes(c => this.stopCommand(c))
         )
         .then(
           literal('loop')
-            .executes(this.loopCommand)
+            .executes(c => this.loopCommand(c))
         )
         .then(
           literal('list')
-            .executes(this.listCommand.bind(this))
+            .executes(c => this.listCommand(c))
             .then(
               argument('location', path(bot.paths.music))
-                .executes(this.locationListCommand.bind(this))
+                .executes(c => this.locationListCommand(c))
             )
         )
     )

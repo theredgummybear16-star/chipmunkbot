@@ -19,7 +19,7 @@ module.exports = {
           literal('create')
             .then(
               argument('options', json())
-                .executes(this.createCommand.bind(this))
+                .executes(c => this.createCommand(c))
             )
         )
         .then(
@@ -30,7 +30,7 @@ module.exports = {
                   argument('name', string())
                     .then(
                       argument('data', json())
-                        .executes(this.writeCommand.bind(this))
+                        .executes(c => this.writeCommand(c))
                     )
                 )
             )
@@ -39,12 +39,12 @@ module.exports = {
           literal('end')
             .then(
               argument('client', string())
-                .executes(this.endCommand.bind(this))
+                .executes(c => this.endCommand(c))
             )
         )
         .then(
           literal('list')
-            .executes(this.listCommand.bind(this))
+            .executes(c => this.listCommand(c))
         )
     )
 

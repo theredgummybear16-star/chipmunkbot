@@ -11,7 +11,7 @@ module.exports = {
               argument('interval', integer())
                 .then(
                   argument('command', greedyString())
-                    .executes(this.addCommand)
+                    .executes(c => this.addCommand(c))
                 )
             )
         )
@@ -19,16 +19,16 @@ module.exports = {
           literal('remove')
             .then(
               argument('index', integer())
-                .executes(this.removeCommand)
+                .executes(c => this.removeCommand(c))
             )
         )
         .then(
           literal('list')
-            .executes(this.listCommand)
+            .executes(c => this.listCommand(c))
         )
         .then(
           literal('clear')
-            .executes(this.clearCommand)
+            .executes(c => this.clearCommand(c))
         )
     )
 

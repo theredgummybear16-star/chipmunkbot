@@ -10,19 +10,19 @@ module.exports = {
               argument('pin', integer())
                 .then(
                   argument('username', greedyString())
-                    .executes(this.joinCommand)
+                    .executes(c => this.joinCommand(c))
                 )
             )
         )
        .then(
           literal('leave')
-            .executes(this.leaveCommand)
+            .executes(c => this.leaveCommand(c))
         )
         .then(
           literal('answer')
             .then(
               argument('answer', integer())
-                .executes(this.answerCommand)
+                .executes(c => this.answerCommand(c))
             )
         )
     )

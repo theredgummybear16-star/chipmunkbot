@@ -4,7 +4,7 @@ module.exports = {
   register (dispatcher) {
     const node = dispatcher.register(
       literal('rc')
-        .executes(this.refillCoreCommand)
+        .executes(c => this.refillCoreCommand(c))
     )
 
     node.description = "Refills the bot's command core"

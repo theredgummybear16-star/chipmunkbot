@@ -13,7 +13,7 @@ module.exports = {
       literal('bruhify')
         .then(
           argument('message', greedyString())
-            .executes(this.bruhifyCommand.bind(this))
+            .executes(c => this.bruhifyCommand(c))
         )
     )
 

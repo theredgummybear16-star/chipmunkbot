@@ -22,12 +22,12 @@ module.exports = {
           literal('count')
             .then(
               argument('string', greedyString())
-                .executes(this.countCommand.bind(this))
+                .executes(c => this.countCommand(c))
             )
         )
         .then(
           literal('abort')
-            .executes(this.abortCommand.bind(this))
+            .executes(c => this.abortCommand(c))
         )
     )
 

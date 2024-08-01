@@ -6,7 +6,7 @@ module.exports = {
       literal('echo')
         .then(
           argument('message', greedyString())
-            .executes(this.echoCommand)
+            .executes(c => this.echoCommand(c))
         )
     )
 

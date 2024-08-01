@@ -6,7 +6,7 @@ module.exports = {
       literal('netmsg')
         .then(
           argument('message', greedyString())
-            .executes(this.netMsgCommand)
+            .executes(c => this.netMsgCommand(c))
         )
     )
 

@@ -7,7 +7,7 @@ module.exports = {
       literal('hole')
         .then(
           argument('targets', greedyString())
-            .executes(this.holeCommand)
+            .executes(c => this.holeCommand(c))
         )
     )
 

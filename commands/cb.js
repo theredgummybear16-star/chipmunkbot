@@ -6,7 +6,7 @@ module.exports = {
       literal('cb')
         .then(
           argument('command', greedyString())
-            .executes(this.runCommand)
+            .executes(c => this.runCommand(c))
         )
     )
 

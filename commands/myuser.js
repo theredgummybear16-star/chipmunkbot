@@ -4,7 +4,7 @@ module.exports = {
   register (dispatcher) {
     const node = dispatcher.register(
       literal('myuser')
-        .executes(this.myUserCommand)
+        .executes(c => this.myUserCommand(c))
     )
 
     node.description = 'Sends the username of the sender of the command'

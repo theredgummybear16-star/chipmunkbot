@@ -4,7 +4,7 @@ module.exports = {
   register (dispatcher) {
     const node = dispatcher.register(
       literal('reload')
-        .executes(this.reloadCommand)
+        .executes(c => this.reloadCommand(c))
     )
 
     node.description = 'Attempts to reload all commands'

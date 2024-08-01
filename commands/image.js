@@ -13,15 +13,15 @@ module.exports = {
           literal('render')
             .then(
               argument('location', location(bot.paths.images))
-                .executes(this.renderCommand)
+                .executes(c => this.renderCommand(c))
             )
         )
         .then(
           literal('list')
-            .executes(this.listCommand.bind(this))
+            .executes(c => this.listCommand(c))
             .then(
               argument('location', path(bot.paths.images))
-                .executes(this.locationListCommand.bind(this))
+                .executes(c => this.locationListCommand(c))
             )
         )
     )

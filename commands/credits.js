@@ -5,7 +5,7 @@ module.exports = {
   register (dispatcher) {
     const node = dispatcher.register(
       literal('credits')
-        .executes(this.creditsCommand)
+        .executes(c => this.creditsCommand(c))
     )
 
     node.description = 'Lists people who have contributed to the bot'

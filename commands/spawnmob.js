@@ -10,7 +10,7 @@ module.exports = {
           argument('amount', integer())
             .then(
               argument('entity', string())
-                .executes(this.spawnMobCommand)
+                .executes(c => this.spawnMobCommand(c))
             )
         )
     )

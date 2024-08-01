@@ -7,7 +7,7 @@ module.exports = {
       literal('rainbowify')
         .then(
           argument('message', greedyString())
-            .executes(this.rainbowifyCommand)
+            .executes(c => this.rainbowifyCommand(c))
         )
     )
 

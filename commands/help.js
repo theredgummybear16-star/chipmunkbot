@@ -7,10 +7,10 @@ module.exports = {
   register (dispatcher) {
     const node = dispatcher.register(
       literal('help')
-        .executes(this.listCommands)
+        .executes(c => this.listCommands(c))
         .then(
           argument('command', greedyString())
-            .executes(this.showCommandInfo)
+            .executes(c => this.showCommandInfo(c))
         )
     )
 

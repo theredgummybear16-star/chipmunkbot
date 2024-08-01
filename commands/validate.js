@@ -5,7 +5,7 @@ module.exports = {
     const node = dispatcher.register(
       literal('validate')
         .requires(source => source.permissionLevel >= 1)
-        .executes(this.validateCommand)
+        .executes(c => this.validateCommand(c))
     )
 
     node.description = 'Checks if a hash is valid'

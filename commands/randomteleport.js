@@ -4,10 +4,10 @@ module.exports = {
   register (dispatcher) {
     const node = dispatcher.register(
       literal('randomteleport')
-        .executes(this.randomTeleportCommand)
+        .executes(c => this.randomTeleportCommand(c))
     )
 
-    dispatcher.register(literal('rtp').executes(this.randomTeleportCommand).redirect(node))
+    dispatcher.register(literal('rtp').executes(c => this.randomTeleportCommand(c)).redirect(node))
 
     node.description = 'Teleports the sender to a random location'
     node.permissionLevel = 0

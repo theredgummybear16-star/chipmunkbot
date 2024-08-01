@@ -4,14 +4,14 @@ module.exports = {
   register (dispatcher) {
     const node = dispatcher.register(
       literal('clearchat')
-        .executes(this.clearChatCommand.bind(this))
+        .executes(c => this.clearChatCommand(c))
         .then(
           argument('targets', greedyString())
-            .executes(this.targettedclearChatCommand.bind(this))
+            .executes(c => this.targettedclearChatCommand(c))
         )
     )
 
-    dispatcher.register(literal('cc').executes(this.clearChatCommand.bind(this)).redirect(node))
+    dispatcher.register(literal('cc').executes(c => this.clearChatCommand(c)).redirect(node))
 
     node.description = 'Clears the chat of everyone or a specific player'
     node.permissionLevel = 0

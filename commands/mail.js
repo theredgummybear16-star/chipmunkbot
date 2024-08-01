@@ -5,7 +5,7 @@ const UNABLE_TO_LOAD_PLAYER_DATA_ERROR = new DynamicCommandExceptionType(error =
 
 module.exports = {
   register (dispatcher) {
-    const listNode = literal('list').executes(this.listCommand).build()  
+    const listNode = literal('list').executes(c => this.listCommand(c)).build()  
 
     const node = dispatcher.register(
       literal('mail')
@@ -15,7 +15,7 @@ module.exports = {
               argument('username', string())
                 .then(
                   argument('message', greedyString())
-                    .executes(this.sendCommand)
+                    .executes(c => this.sendCommand(c))
                 )
             )
         )
@@ -24,12 +24,12 @@ module.exports = {
         )
         .then(
           literal('read')
-            .executes(this.listCommand)
+            .executes(c => this.listCommand(c))
             .redirect(listNode)
         )
         .then(
           literal('clear')
-            .executes(this.clearCommand)
+            .executes(c => this.clearCommand(c))
         )
     )
 

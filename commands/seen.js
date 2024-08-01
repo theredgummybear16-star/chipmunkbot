@@ -10,7 +10,7 @@ module.exports = {
       literal('seen')
         .then(
           argument('username', string())
-            .executes(this.seenCommand)
+            .executes(c => this.seenCommand(c))
         )
     )
 

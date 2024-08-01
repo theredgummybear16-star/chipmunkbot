@@ -7,7 +7,7 @@ module.exports = {
       literal('urban')
         .then(
           argument('word', greedyString())
-            .executes(this.urbanCommand.bind(this))
+            .executes(c => this.urbanCommand(c))
         )
     )
 

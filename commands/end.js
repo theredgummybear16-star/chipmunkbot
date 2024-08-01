@@ -4,7 +4,7 @@ module.exports = {
   register (dispatcher) {
     const node = dispatcher.register(
       literal('end')
-        .executes(this.endCommand)
+        .executes(c => this.endCommand(c))
     )
 
     node.description = "Ends the bot's connection to the server"

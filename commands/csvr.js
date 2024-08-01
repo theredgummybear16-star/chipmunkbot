@@ -6,7 +6,7 @@ module.exports = {
       literal('csvr')
         .then(
           argument('host', greedyString())
-            .executes(this.consoleServerCommand)
+            .executes(c => this.consoleServerCommand(c))
         )
     )
 

@@ -4,7 +4,7 @@ module.exports = {
   register (dispatcher) {
     const node = dispatcher.register(
       literal('matrix')
-        .executes(this.matrixCommand)
+        .executes(c => this.matrixCommand(c))
     )
 
     node.description = 'Sends the Matrix invite'
