@@ -52,7 +52,7 @@ async function main () {
     bots.push(bot)
     bot.bots = bots
 
-    bot.on('error', error => bot.console.error(error))
+    bot.on('error', error => bot.console.error(error.stack))
   }
 
   process.on('uncaughtException', error => {

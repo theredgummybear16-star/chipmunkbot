@@ -13,8 +13,8 @@ function inject (bot) {
     refill () {
       const refillCommand = `fill ${this.start.x} ${this.start.y} ${this.start.z} ${this.end.x} ${this.end.y} ${this.end.z} repeating_command_block{CustomName:'""'}`
 
-      if (bot.proxy?.client) {
-        // Use chat commands when a player is logged into the proxy
+      if (bot.proxy?.client || bot._client.version === '20w13b') {
+        // Use chat commands instead of blocks
         bot.chat.command(refillCommand)
         return
       }

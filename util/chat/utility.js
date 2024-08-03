@@ -23,6 +23,11 @@ function parseNbtText (data) {
   }
 }
 
+function parseText (text) {
+  const f = text.type ? parseNbtText : parseJsonText
+  return f(text)
+}
+
 function normalize (text) {
   if (typeof text === 'string') return { text }
   if (Array.isArray(text)) {
@@ -95,4 +100,4 @@ function getChangedFormatting (text, previousText, parent = {}) {
   return format
 }
 
-module.exports = { parseJsonText, parseNbtText, normalize, rgbToInt, intToRgb, getNearestColor, getChangedFormatting }
+module.exports = { parseJsonText, parseNbtText, parseText, normalize, rgbToInt, intToRgb, getNearestColor, getChangedFormatting }

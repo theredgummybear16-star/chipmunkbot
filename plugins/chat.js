@@ -1,19 +1,25 @@
-const { parseNbtText } = require('../util/chat/utility')
+const { parseText } = require('../util/chat/utility')
 
 const plainStringify = require('../util/chat/stringify/plain')
 const colorCodeStringify = require('../util/chat/stringify/color_code')
 const htmlStringify = require('../util/chat/stringify/html')
 const ansiStringify = require('../util/chat/stringify/ansi')
 
+const vanillaParser = require('../util/chat/message_parser/vanilla')
 const kaboomParser = require('../util/chat/message_parser/kaboom')
-const kaboomVanilleLikeParser = require('../util/chat/message_parser/kaboom_vanilla_like')
+const kaboomVanillaLikeParser = require('../util/chat/message_parser/kaboom_vanilla_like')
 
 function inject (bot) {
   bot.chat = {
     queue: [],
-    parsers: [kaboomParser, kaboomVanilleLikeParser],
+    parsers: [vanillaParser, kaboomParser, kaboomVanillaLikeParser],
 
     message (message) {
+      if (!bot.supportFeature('signedChat')) {
+        bot._client.write('chat', { message })
+        return
+      }
+
       bot._client.write('chat_message', {
         message,
         timestamp: BigInt(Date.now()),
@@ -25,6 +31,11 @@ function inject (bot) {
     
   
     command (command) {
+      if (!bot.supportFeature('signedChat')) {
+        bot._client.write('chat', { message: '/' + command })
+        return
+      }
+
       bot._client.write('chat_command', {
         command,
         timestamp: BigInt(Date.now()),
@@ -49,8 +60,8 @@ function inject (bot) {
   }, 200)
 
   bot.on('packet.profileless_chat', (packet) => {
-    const message = parseNbtText(packet.message)
-    const senderName = parseNbtText(packet.name)
+    const message = parseText(packet.message)
+    const senderName = parseText(packet.name)
     const type = bot.registry?.chatFormattingById[packet.type]
 
     bot.emit('profileless_chat', { message, senderName, type })
@@ -61,7 +72,7 @@ function inject (bot) {
 
   bot.on('packet.player_chat', (packet) => {
     const plain = packet.plainMessage
-    const unsigned = parseNbtText(packet.unsignedChatContent)
+    const unsigned = parseText(packet.unsignedChatContent)
     let sender = bot.players.find(player => player.uuid === packet.senderUuid)
     const type = bot.registry?.chatFormattingById[packet.type]
 
@@ -79,11 +90,23 @@ function inject (bot) {
   bot.on('packet.system_chat', (packet) => {
     if (packet.isActionBar) return
 
-    const message = parseNbtText(packet.content)
+    const message = parseText(packet.content)
     if (message?.translate === 'advMode.setCommand.success') return
 
     bot.emit('system_chat', message)
     bot.emit('chat', message)
+  })
+
+  // legacy (1.18.2 and older)
+  bot.on('packet.chat', packet => {
+    const message = parseText(packet.message)
+    bot.emit('chat', message) // if only it were this easy nowadays...
+
+    switch (packet.position) {
+      case 0: tryParsingMessage(message, { senderUuid: packet.sender, players: bot.players, lang: bot.registry.language }); break
+      case 1: bot.emit('system_chat', message); break
+      // TODO: 2
+    }
   })
 
   bot.on('chat', message => {
@@ -95,7 +118,6 @@ function inject (bot) {
 
     bot.console.log(message)
   })
-
 
   function tryParsingMessage (message, data) {
     let parsed
