@@ -6,6 +6,7 @@
     "brigadier-commands": "git+https://code.chipmunk.land/ChipmunkMC/node-brigadier-commands.git",
     "colorsys": "^1.0.22",
     "fluent-ffmpeg": "^2.1.2",
+    "htmlparser2": "^9.1.0",
     "json5": "^2.2.3",
     "kahoot.js-api": "^2.4.0",
     "matrix-js-sdk": "^31.5.0",

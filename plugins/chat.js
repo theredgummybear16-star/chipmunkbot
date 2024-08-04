@@ -46,6 +46,11 @@ function inject (bot) {
         acknowledged: Buffer.alloc(3),
         previousMessages: []
       })
+    },
+
+    shouldLog (message) {
+      if (message?.translate === 'advMode.setCommand.success') return false
+      return true
     }
   }
 
@@ -91,8 +96,6 @@ function inject (bot) {
     if (packet.isActionBar) return
 
     const message = parseText(packet.content)
-    if (message?.translate === 'advMode.setCommand.success') return
-
     bot.emit('system_chat', message)
     bot.emit('chat', message)
   })
@@ -116,7 +119,7 @@ function inject (bot) {
     bot.emit('chat_ansi', ansiStringify(message, stringifyOptions))
     bot.emit('chat_html', htmlStringify(message, stringifyOptions))
 
-    bot.console.log(message)
+    if (bot.chat.shouldLog(message)) bot.console.log(message)
   })
 
   function tryParsingMessage (message, data) {

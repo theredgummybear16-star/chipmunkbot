@@ -24,7 +24,7 @@ function parseNbtText (data) {
 }
 
 function parseText (text) {
-  const f = text.type ? parseNbtText : parseJsonText
+  const f = text?.type ? parseNbtText : parseJsonText
   return f(text)
 }
 
