@@ -114,10 +114,10 @@ function inject (bot) {
 
   bot.on('chat', message => {
     const stringifyOptions = { lang: bot.registry.language }
-    bot.emit('chat_plain', plainStringify(message, stringifyOptions))
-    bot.emit('chat_color_code', colorCodeStringify(message, stringifyOptions))
-    bot.emit('chat_ansi', ansiStringify(message, stringifyOptions))
-    bot.emit('chat_html', htmlStringify(message, stringifyOptions))
+    bot.emit('chat_plain', plainStringify(message, stringifyOptions), message)
+    bot.emit('chat_color_code', colorCodeStringify(message, stringifyOptions), message)
+    bot.emit('chat_ansi', ansiStringify(message, stringifyOptions), message)
+    bot.emit('chat_html', htmlStringify(message, stringifyOptions), message)
 
     if (bot.chat.shouldLog(message)) bot.console.log(message)
   })

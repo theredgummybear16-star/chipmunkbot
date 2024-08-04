@@ -14,8 +14,8 @@ function inject (bot, options) {
 
   const startTime = Date.now()
 
-  bot.on('chat_html', html => {
-    if (!bot.chat.shouldLog(html)) return
+  bot.on('chat_html', (html, message) => {
+    if (!bot.chat.shouldLog(message)) return
     sendMessage(html)
   })
 
