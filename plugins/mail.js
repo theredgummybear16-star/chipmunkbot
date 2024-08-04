@@ -1,3 +1,5 @@
+const { createUuidSelector } = require('../util/command/utility')
+
 function inject (bot) {
   bot.sendMail = sendMail
 
@@ -17,6 +19,13 @@ function inject (bot) {
 
     if (loadedManually) await playerData.save()
   }
+
+  bot.on('player_data_loaded', (player, playerData) => {
+    if (!playerData.data.mail?.length) return
+
+    const msg = [{ text: "You\'ve got mail!\nRun ", ...bot.styles.primary }, { text: bot.commands.prefixes[0] + 'mail list', ...bot.styles.secondary }, ' to read it']
+    bot.tellraw(msg, createUuidSelector(player.uuid))
+  })
 }
 
 module.exports = inject

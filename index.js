@@ -61,7 +61,7 @@ async function main () {
       return // Ignore protodef-related errors (packet-related)
     }
 
-    console.error(error)
+    globalThis.console.error(error)
     process.exit(1)
   })
 }
