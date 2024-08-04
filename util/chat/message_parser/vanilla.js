@@ -4,7 +4,7 @@ const json5 = require('json5')
 function parseMessage (message, data) {
   if (message === null || typeof message !== 'object') return
 
-  if (message.translate !== 'chat.type.text' || !Array.isArray(message.with) || message.with.length !== 2) return
+  if (!message.translate?.startsWith?.('chat.type.') || !Array.isArray(message.with) || message.with.length !== 2) return
 
   const [displayName, contents] = message.with
 
