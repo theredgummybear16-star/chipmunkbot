@@ -33,7 +33,7 @@ async function main () {
 
   for (const options of config.bots) {
     // pass through the options to find irc channels
-    if (!options.irc || !config.ircClients || !config.ircClients[options.irc.client]) return
+    if (!options.irc || !config.ircClients || !config.ircClients[options.irc.client]) continue
 
     config.ircClients[options.irc.client].channels ??= []
     config.ircClients[options.irc.client].channels.push(options.irc.channel)
