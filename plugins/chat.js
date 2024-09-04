@@ -4,6 +4,7 @@ const plainStringify = require('../util/chat/stringify/plain')
 const colorCodeStringify = require('../util/chat/stringify/color_code')
 const htmlStringify = require('../util/chat/stringify/html')
 const ansiStringify = require('../util/chat/stringify/ansi')
+const ircStringify = require('../util/chat/stringify/irc')
 
 const vanillaParser = require('../util/chat/message_parser/vanilla')
 const kaboomParser = require('../util/chat/message_parser/kaboom')
@@ -56,6 +57,8 @@ function inject (bot) {
 
   setInterval(() => {
     if (!bot.loggedIn) return
+
+    bot.emit('chat_queue_tick')
 
     const message = bot.chat.queue.shift()
     if (message != null) {
@@ -118,6 +121,7 @@ function inject (bot) {
     bot.emit('chat_color_code', colorCodeStringify(message, stringifyOptions), message)
     bot.emit('chat_ansi', ansiStringify(message, stringifyOptions), message)
     bot.emit('chat_html', htmlStringify(message, stringifyOptions), message)
+    bot.emit('chat_irc', ircStringify(message, stringifyOptions), message)
 
     if (bot.chat.shouldLog(message)) bot.console.log(message)
   })

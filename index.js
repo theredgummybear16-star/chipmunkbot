@@ -3,6 +3,7 @@ const path = require('path')
 const readline = require('readline')
 const json5 = require('json5')
 const matrix = require('matrix-js-sdk')
+const irc = require('matrix-org-irc')
 
 const createBot = require('./bot.js')
 const fileExists = require('./util/file_exists')
@@ -30,12 +31,37 @@ async function main () {
   const console = new Console({ readline: rl })
   await console.createLogFile(logdir)
 
-  const matrixClients = {}
-  for (const key in config.matrixClients) {
-    const client = matrix.createClient(config.matrixClients[key])
-    matrixClients[key] = client
+  for (const options of config.bots) {
+    // pass through the options to find irc channels
+    if (!options.irc || !config.ircClients || !config.ircClients[options.irc.client]) return
 
-    client.startClient()
+    config.ircClients[options.irc.client].channels ??= []
+    config.ircClients[options.irc.client].channels.push(options.irc.channel)
+  }
+
+  const matrixClients = {}
+  if (config.matrixClients) {
+    for (const key in config.matrixClients) {
+      const client = matrix.createClient(config.matrixClients[key])
+      matrixClients[key] = client
+
+      client.startClient()
+    }
+  }
+
+  const ircClients = {}
+  if (config.ircClients) {
+    for (const key in config.ircClients) {
+      const options = config.ircClients[key]
+      options.autoRejoin ??= true
+
+      const client = new irc.Client(options.server, options.nick, options)
+      ircClients[key] = client
+
+      client.on('motd', () => {
+        if (options.oper) client.send('oper', options.oper[0], options.oper[1])
+      })
+    }
   }
 
   const bots = []
@@ -47,6 +73,7 @@ async function main () {
       ...options
     }
     if (mergedOptions.matrix && typeof mergedOptions.matrix.client !== 'object') mergedOptions.matrix.client = matrixClients[mergedOptions.matrix.client]
+    if (mergedOptions.irc && typeof mergedOptions.irc.client !== 'object') mergedOptions.irc.client = ircClients[mergedOptions.irc.client]
 
     const bot = createBot(mergedOptions)
     bots.push(bot)

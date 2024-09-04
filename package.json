@@ -10,6 +10,7 @@
     "json5": "^2.2.3",
     "kahoot.js-api": "^2.4.0",
     "matrix-js-sdk": "^31.5.0",
+    "matrix-org-irc": "^3.0.0",
     "minecraft-protocol": "^1.26.5",
     "moment": "^2.29.1",
     "prismarine-nbt": "^2.2.0",
