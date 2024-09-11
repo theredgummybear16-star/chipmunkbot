@@ -1,6 +1,7 @@
 const defaults = {
   amnesicCommandBlocks: false,
-  commandNamespaces: false
+  commandNamespaces: false,
+  commandSpy: false
 }
 
 function inject (bot, options) {
@@ -31,6 +32,9 @@ function inject (bot, options) {
           switch (namespace) {
             case 'extras':
               bot.features.amnesicCommandBlocks = true
+              break
+            case 'commandspy':
+              bot.features.commandSpy = true
               break
           }
         }
