@@ -26,7 +26,7 @@ function inject (bot) {
         timestamp: BigInt(Date.now()),
         salt: 0n,
         offset: 0,
-        acknowledged: Buffer.allocUnsafe(3)
+        acknowledged: Buffer.alloc(3)
       })
     },
     
