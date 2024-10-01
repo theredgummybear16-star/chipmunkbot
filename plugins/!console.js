@@ -4,7 +4,7 @@ const CommandSource = require('../util/command/command_source')
 const Console = require('../util/console')
 
 function inject (bot, options) {
-  bot.console = options.console ? options.console.fork(bot.host) : new Console({ namespace: bot.host })
+  bot.console = options.console ? options.console.fork(bot.hostPortPair) : new Console({ namespace: bot.hostPortPair })
 
   bot.on('registry_loaded', () => (bot.console.language = bot.registry.language))
 

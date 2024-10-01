@@ -19,7 +19,6 @@ module.exports = {
     const bot = source.bot
     const message = context.getArgument('message')
 
-    const host = bot.host
-    bot.bots.forEach((bot) => bot.fancyMsg(host, source.displayName, message))
+    bot.bots.forEach((bot2) => bot2.fancyMsg(bot.hostPortPair, source.displayName, message))
   }
 }

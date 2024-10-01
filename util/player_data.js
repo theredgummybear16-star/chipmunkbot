@@ -20,6 +20,8 @@ class PlayerData extends PersistentData {
       parsed.mail = data.mail.value.value.map(this.#parseMail)
     }
 
+    parsed.mailUnread = !!data.mailUnread?.value
+
     return parsed
   }
 
@@ -49,6 +51,8 @@ class PlayerData extends PersistentData {
     if (parsed.mail) {
       data.mail = nbt.list(nbt.comp(parsed.mail.map(this.#unparseMail)))
     }
+
+    if (parsed.mailUnread) data.mailUnread = nbt.byte(+parsed.mailUnread)
 
     return nbt.comp(data)
   }

@@ -17,15 +17,28 @@ function inject (bot) {
     playerData.data.mail ??= []
     playerData.data.mail.push({ sender: sender, message, host: bot.host, port: bot.port })
 
+    const previouslyUnread = playerData.data.mailUnread
+    playerData.data.mailUnread = true
+
+    if (!loadedManually && !previouslyUnread) {
+      for (const bot2 of bot.bots) {
+        const player = bot2.players.find(player => player.username === receiver)
+        if (player) sendMailNotification(player.uuid)
+      }
+    }
+
     if (loadedManually) await playerData.save()
   }
 
   bot.on('player_data_loaded', (player, playerData) => {
-    if (!playerData.data.mail?.length) return
-
-    const msg = [{ text: "You\'ve got mail!\nRun ", ...bot.styles.primary }, { text: bot.commands.prefixes[0] + 'mail list', ...bot.styles.secondary }, ' to read it']
-    bot.tellraw(msg, createUuidSelector(player.uuid))
+    if (!playerData.data.mailUnread) return
+    sendMailNotification(player.uuid)
   })
+
+  function sendMailNotification (uuid) {
+    const msg = [{ text: "You've got mail!\nRun ", ...bot.styles.primary }, { text: bot.commands.prefixes[0] + 'mail list', ...bot.styles.secondary }, ' to read it']
+    bot.tellraw(msg, createUuidSelector(uuid))
+  }
 }
 
 module.exports = inject

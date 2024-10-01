@@ -48,7 +48,8 @@ function createBot (options = {}) {
 
   // properties
   bot.host = options.host
-  bot.port = options.port
+  bot.port = options.port ?? 25565
+  bot.hostPortPair = bot.port !== 25565 ? bot.host + ':' + bot.port : bot.host
 
   bot.brand = options.brand
   bot.styles = options.styles
