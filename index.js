@@ -14,12 +14,12 @@ async function main () {
   const configPath = process.argv[2] ?? 'config.json5'
   if (!await fileExists(configPath)) {
     await fs.copyFile(path.join(__dirname, 'default.json5'), configPath)
-    console.info('No config file was found, so a default one was created')
+    globalThis.console.info('No config file was found, so a default one was created')
   }
   const config = json5.parse(await fs.readFile(configPath, 'utf-8'))
 
   // logging
-  const logdir = config.paths.logs ?? 'logs'
+  const logdir = config.paths?.logs ?? 'logs'
   if (!await fileExists(logdir)) await fs.mkdir(logdir)
 
   const rl = readline.createInterface({

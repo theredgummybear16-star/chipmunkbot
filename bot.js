@@ -1,12 +1,41 @@
 const mc = require('minecraft-protocol')
+const nbt = require('prismarine-nbt')
 const { EventEmitter } = require('events')
 const fs = require('fs')
 const path = require('path')
+const fileExists = require('./util/file_exists')
+const crypto = require('crypto')
 
 const plugins = []
 for (const filename of fs.readdirSync(path.resolve(__dirname, 'plugins'))) {
   if (!filename.endsWith('.js')) return
   plugins.push(require(path.resolve(__dirname, 'plugins', filename)))
+}
+
+const usernameSchemes = {
+  async random_playerdata (bot, options) {
+    const playerDataDir = await path.join(bot.paths.persistent, 'playerdata')
+    if (!await fileExists(playerDataDir)) return undefined
+
+    let subdir
+    try {
+      const subdirs = (await fs.promises.readdir(playerDataDir)).filter(filename => !filename.endsWith('_old'))
+      subdir = path.join(playerDataDir, subdirs[crypto.randomInt(0, subdirs.length)])
+    } catch {
+      return undefined
+    }
+
+    let data
+    try {
+      const files = await fs.promises.readdir(subdir)
+      const raw = await fs.promises.readFile(path.join(subdir, files[crypto.randomInt(0, files.length)]))
+      data = await nbt.parse(raw)
+    } catch {
+      return undefined
+    }
+
+    return data?.parsed?.value?.username?.value
+  }
 }
 
 function createBot (options = {}) {
@@ -27,6 +56,7 @@ function createBot (options = {}) {
   options['online-mode'].username ??= null
   options['online-mode'].password ??= null
 
+  options.paths ??= {}
   options.paths.logs ??= 'logs'
   options.paths.music ??= 'music'
   options.paths.images ??= 'images'
@@ -68,13 +98,10 @@ function createBot (options = {}) {
       bot.loggedIn = false
       bot.emit('end', reason)
       // auto reconnect
-      if (bot.autoReconnect) {
+      if (bot.autoReconnect && !options.client) {
         setTimeout(() => {
-          if (bot.randomizeUsername && !bot['online-mode'].enabled) { options.username = options.username.slice(0, -2) + '\u00a7' + String.fromCharCode(Math.floor(Math.random() * 65535)) }
-
-          bot._client = mc.createClient(options)
-          bot.emit('set_client', bot._client)
-        }, 6000)
+          bot._initClient()
+	}, 6000)
       }
     })
 
@@ -92,11 +119,25 @@ function createBot (options = {}) {
       bot.emit('packet.' + meta.name, data);
     })
   })
-  bot._client = options.client ?? mc.createClient(options)
 
-  for (const plugin of plugins) plugin(bot, options) // Load plugins before emitting set_client so that plugins can listen for the event
+  async function _initClient () {
+    const usernameScheme = typeof options.usernameScheme === 'function' ? options.usernameScheme : usernameSchemes[options.usernameScheme]
+    const username = await usernameScheme?.(bot, options)
+    if (username) options.username = username
 
-  bot.emit('set_client', bot._client)
+    bot._client = mc.createClient(options)
+    bot.emit('set_client', bot._client)
+  }
+  bot._initClient = _initClient
+
+  for (const plugin of plugins) plugin(bot, options)
+
+  if (options.client) {
+    bot._client = options.client
+    bot.emit('set_client', bot._client)
+  } else {
+    bot._initClient()
+  }
 
   function loadPlugin (plugin) {
     try {

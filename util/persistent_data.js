@@ -1,4 +1,5 @@
 const fs = require('fs/promises')
+const path = require('path')
 const { createWriteStream } = require('fs')
 const zlib = require('zlib')
 const stream = require('stream/promises')
@@ -38,6 +39,8 @@ class PersistentData {
   }
 
   async save () {
+    await fs.mkdir(path.dirname(this.filepath), { recursive: true })
+
     const data = this.unparse(this.data)
     if (await fileExists(this.filepath)) await fs.copyFile(this.filepath, this.filepath + '_old') // Back up our data before a save
 

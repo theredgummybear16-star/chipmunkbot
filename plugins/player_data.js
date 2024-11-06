@@ -11,17 +11,8 @@ async function inject (bot) {
   const persistentDir = bot.paths.persistent
   const playerDataDir = path.join(persistentDir, 'playerdata')
 
-  if (!await fileExists(playerDataDir)) await fs.mkdir(playerDataDir)
-
   bot.playerData = playerData
   bot.loadPlayerData = loadPlayerData
-
-  if (bot.loggedIn && bot.players) {
-    for (const player of bot.players) {
-      // If we logged in while the async file operations were happening (highly unlikely but possible), load the player data for the players on the server
-      handlePlayerAdded(player)
-    }
-  }
 
   bot.on('player_added', handlePlayerAdded)
 
@@ -49,7 +40,7 @@ async function inject (bot) {
       uuid = getOfflineUUID(uuid)
     }
 
-    const data = new PlayerData(path.join(playerDataDir, uuid + '.dat'))
+    const data = new PlayerData(path.join(playerDataDir, uuid.substring(0, 2) + '/' + uuid.substring(2) + '.dat'))
     await data.load()
     return data
   }
