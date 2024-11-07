@@ -54,7 +54,16 @@ async function inject (bot) {
 
     bot.emit('player_data_unloading', player, data)
 
-    await data.unload(true)
+    try {
+      await data.unload(true)
+    } catch (error) {
+      console.error('Failed to unload data for player %s (%s):', data?.data?.username, data?.filename, error)
+      try {
+        console.error('Contents:', JSON.stringify(data))
+      } catch {
+        console.log('Unable to print contents')
+      }
+    }
     delete bot.playerData[player.uuid]
   })
 }
@@ -64,7 +73,7 @@ async function saveAll () {
   for (const uuid in playerData) {
     const data = playerData[uuid]
     if (!data?.data) {
-      // We _somehow_ found some unloaded data
+      // We *somehow* found some unloaded data
       delete playerData[uuid]
       continue
     }
@@ -72,7 +81,7 @@ async function saveAll () {
     try {
       await data.save()
     } catch (error) {
-      console.error('Unable to write data for player %s:', data?.data?.username, error)
+      console.error('Unable to write data for player %s (%s):', data?.data?.username, data?.filepath, error)
     }
   }
   console.log('Saved!')

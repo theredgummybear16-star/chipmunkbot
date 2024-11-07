@@ -41,9 +41,21 @@ module.exports = {
       { text: '', ...bot.styles.primary },
       { text: username, ...bot.styles.secondary },
       ' was first seen on ',
-      { text: first, ...bot.styles.secondary },
+      { text: first.date + '', ...bot.styles.secondary },
+      ' at ',
+      { ...this.formatServer(first), ...bot.styles.secondary },
       ' and last seen on ',
-      { text: last, ...bot.styles.secondary }
+      { text: last.date + '', ...bot.styles.secondary },
+      ' at ',
+      { ...this.formatServer(last), ...bot.styles.secondary }
     ], false)
+  },
+
+  formatServer (value) {
+    if (!value.host) return { text: 'unknown server', italic: true }
+
+    let text = value.host
+    if (value.port && value.port !== 25565) text += ':' + value.port
+    return { text }
   }
 }

@@ -8,7 +8,7 @@ const COMMANDSPY_DISABLED_MESSAGE_2 = { extra: [ 'Successfully ', 'disabled', ' 
 function inject (bot) {
   let permissionLevel, gamemode, commandSpyEnabled, vanished, godEnabled
 
-  bot.on('packet.login', packet => {console.log(packet)
+  bot.on('packet.login', packet => {
     permissionLevel = 0
     gamemode = packet.gameMode
     commandSpyEnabled = false

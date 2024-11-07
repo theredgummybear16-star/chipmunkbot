@@ -4,20 +4,24 @@ function inject (bot) {
     const seenData = data.data.seen
 
     if (seenData.first == null) {
-      seenData.first = new Date()
+      seenData.first = createSeenValue()
       bot.tellraw([
         { text: 'Welcome ', ...bot.styles.primary },
         { text: player.username, ...bot.styles.secondary },
         ' to the server!'
       ], '@a')
     }
-    seenData.last = new Date()
+    seenData.last = createSeenValue()
   })
 
   bot.on('player_data_unloading', (player, data) => {
     const seenData = data.data.seen
-    if (seenData != null) seenData.last = new Date()
+    if (seenData != null) seenData.last = createSeenValue()
   })
+
+  function createSeenValue () {
+     return { date: new Date(), host: bot.host, port: bot.port ?? 25565 }
+  }
 }
 
 module.exports = inject

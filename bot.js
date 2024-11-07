@@ -101,7 +101,7 @@ function createBot (options = {}) {
       if (bot.autoReconnect && !options.client) {
         setTimeout(() => {
           bot._initClient()
-	}, 6000)
+        }, 6000)
       }
     })
 
