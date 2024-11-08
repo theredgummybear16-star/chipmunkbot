@@ -84,11 +84,22 @@ async function main () {
 
   process.on('uncaughtException', error => {
     if (error.stack.includes('protodef') || error.code === 'Z_BUF_ERROR') {
-      console.error('Uncaught protodef exception!\n' + error.stack)
-      return // Ignore protodef-related errors (packet-related)
+      console.error('Uncaught packet error!\n' + error.stack)
+      return // Ignore packet errors
     }
 
     globalThis.console.error(error)
+
+    try {
+      console.end()
+    } catch {
+    }
+
+    try {
+      fs.appendSync(console.filename, 'Crashed due to an uncaught exception!\n' + error.stack)
+    } catch {
+    }
+
     process.exit(1)
   })
 }
